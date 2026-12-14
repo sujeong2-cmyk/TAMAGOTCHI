@@ -10,6 +10,7 @@
   if (device) {
     var lens = device.querySelector(".magnifier");
     var label = device.querySelector(".part-label");
+    var stageEl = device.closest(".guide-device__stage");
 
     var update = function (clientX, clientY) {
       var b = device.getBoundingClientRect();
@@ -25,12 +26,14 @@
       lens.style.setProperty("--zoomed-y", "calc(var(--lens-size) / 2 - " + y * ZOOM + "px)");
       lens.classList.add("is-visible");
       device.classList.add("is-active");
+      stageEl.classList.add("has-active");   // hides the hint under the part name
     };
 
     var hide = function () {
       lens.classList.remove("is-visible");
       label.classList.remove("is-visible");
       device.classList.remove("is-active");
+      stageEl.classList.remove("has-active");
     };
 
     var showHotspot = function (el) {

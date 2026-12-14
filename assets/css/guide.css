@@ -135,7 +135,8 @@
   transform: translate(-50%, 0);
 }
 
-.device.is-active + .guide-device__hint {
+.device.is-active + .guide-device__hint,
+.guide-device__stage.has-active .guide-device__hint {
   opacity: 0;
 }
 
