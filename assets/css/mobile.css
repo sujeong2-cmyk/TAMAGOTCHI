@@ -716,6 +716,11 @@
     padding-top: var(--m-head);
   }
 
+  /* anything showing past the map (e.g. while Safari's bars resize) is the map's navy, never a light strip */
+  html.evo-page {
+    background-color: var(--blue-deep);
+  }
+
   /* heading like 다마고치 알아보기 / 플레이 가이드 (the in-map one is too small here) */
   .evo-mhead {
     display: flex;
