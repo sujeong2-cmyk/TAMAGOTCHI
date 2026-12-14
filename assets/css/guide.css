@@ -447,3 +447,11 @@
 .tama-card.is-flipped .tama-card__front {
   visibility: hidden;
 }
+
+.input-steps__cap {
+  display: none;
+}
+
+.input-steps__cap.is-active {
+  display: inline;
+}

@@ -154,6 +154,11 @@
     var prev = steps.querySelector('[data-dir="-1"]');
     var next = steps.querySelector('[data-dir="1"]');
     var index = 0, underTimer = 0;
+    // every caption is its own element and only shown/hidden — rewriting the text made iOS Safari
+    // leave the old line painted on top of the new one
+    cap.innerHTML = CAPTIONS.map(function (t) { return '<span class="input-steps__cap">' + t + "</span>"; }).join("");
+    var caps = cap.querySelectorAll(".input-steps__cap");
+    var mqCap = window.matchMedia("(max-width: 767px)");
 
     var go = function (to) {
       if (to < 0 || to >= imgs.length) return;
@@ -170,10 +175,10 @@
       }, 320);
       index = to;
       var apply = function () {
-        cap.innerHTML = CAPTIONS[index];
+        caps.forEach(function (c, i) { c.classList.toggle("is-active", i === index); c.setAttribute("aria-hidden", i === index ? "false" : "true"); });
         cap.style.opacity = "1";
       };
-      if (first) { apply(); } else { cap.style.opacity = "0"; setTimeout(apply, 150); }
+      if (first || mqCap.matches) { apply(); } else { cap.style.opacity = "0"; setTimeout(apply, 150); }
       num.textContent = String(index + 1);
       prev.disabled = index === 0;
       next.disabled = index === imgs.length - 1;

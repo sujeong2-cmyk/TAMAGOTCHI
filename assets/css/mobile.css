@@ -551,12 +551,28 @@
   }
 
   .input-steps__caption {
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    display: grid;
+    width: 100%;
     height: 84px; /* 4 lines × 14px × 1.5: the longest step */
     min-height: 0;
     font-size: 14px;
+  }
+
+  /* all four captions stacked in one cell; the current one fades in */
+  .input-steps__cap,
+  .input-steps__cap.is-active {
+    display: flex;
+    grid-area: 1 / 1;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transition: opacity 0.15s ease-out;
+  }
+
+  /* the old caption is gone before the new one appears, so they never overlap */
+  .input-steps__cap.is-active {
+    opacity: 1;
+    transition: opacity 0.25s ease-out 0.15s;
   }
 
   .input-steps__pager {
