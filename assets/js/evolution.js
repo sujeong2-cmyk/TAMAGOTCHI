@@ -4,6 +4,25 @@
 (function () {
   "use strict";
 
+  // always start from the top: no scroll restore on reload/back, and reset when the page comes back from the back-forward cache
+  if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+  var toTop = function () {
+    var html = document.documentElement;
+    html.style.scrollSnapType = "none";
+    html.style.scrollBehavior = "auto";
+    window.scrollTo(0, 0);
+    requestAnimationFrame(function () {
+      window.scrollTo(0, 0);
+      html.style.scrollBehavior = "";
+      html.style.scrollSnapType = "";
+    });
+  };
+  toTop();
+  window.addEventListener("pageshow", function (e) {
+    if (e.persisted) { toTop(); window.dispatchEvent(new Event("scroll")); }
+  });
+  window.addEventListener("pagehide", function () { window.scrollTo(0, 0); });
+
   var ITEMS = [
     { year: "1996", name: "Original Tamagotchi", x: 847.076, y: 255.217, w: 194.412, h: 221.63, iw: 377.5, ih: 430, go: 125, gi: 89,
       desc: ["달걀형 본체, 흑백 LCD, 세 개의 버튼으로 구성됨.", "먹이 주기, 청소, 건강 관리 등 일상적인 돌봄 행동을 \n중심으로 설계됨.", "휴대용 기기 안에 가상 생명체를 키우는 경험을 구현함."] },

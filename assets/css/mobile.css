@@ -14,8 +14,9 @@
   }
 
   /* one gradient that always fills the whole phone screen, behind Safari's bars too */
+  /* bottom of the gradient (behind Safari's bottom bar / home indicator) */
   html {
-    background-color: var(--blue-light);
+    background-color: #5d90de;
   }
 
   body::before {
