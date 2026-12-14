@@ -4,38 +4,40 @@
 (function () {
   "use strict";
 
-  // always start from the top: no scroll restore on reload/back, and reset when the page comes back from the back-forward cache
+  // always start from the top.
+  // Safari brings the old position back after loading, and scroll snapping "re-snaps" to the device
+  // it was last stopped on — so snapping stays off and any scroll that isn't the visitor's own is
+  // sent back to the top until they touch, scroll or press a key.
   if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+  var html = document.documentElement;
+  var userMoved = false;
   var toTop = function () {
-    var html = document.documentElement;
-    html.style.scrollSnapType = "none";
     html.style.scrollBehavior = "auto";
     window.scrollTo(0, 0);
-    requestAnimationFrame(function () {
-      window.scrollTo(0, 0);
-      html.style.scrollBehavior = "";
-      html.style.scrollSnapType = "";
-    });
+    html.style.scrollBehavior = "";
   };
-  // Safari can put the old position back after the page has loaded, so keep resetting
-  // for a short while — until the visitor scrolls themselves
-  var userMoved = false;
-  ["touchstart", "wheel", "keydown", "pointerdown"].forEach(function (ev) {
-    window.addEventListener(ev, function () { userMoved = true; }, { passive: true });
-  });
-  var resetSoon = function () {
+  var hold = function () {
     userMoved = false;
+    html.style.scrollSnapType = "none";
     toTop();
-    [0, 60, 200, 450, 800].forEach(function (ms) {
-      setTimeout(function () { if (!userMoved && window.scrollY !== 0) toTop(); }, ms);
-    });
   };
-  resetSoon();
-  window.addEventListener("load", function () { if (!userMoved) resetSoon(); });
-  window.addEventListener("pageshow", resetSoon);
-  window.addEventListener("pagehide", function () { window.scrollTo(0, 0); });
+  var release = function () {
+    if (userMoved) return;
+    userMoved = true;
+    html.style.scrollSnapType = "";
+  };
+  ["touchstart", "wheel", "keydown", "pointerdown"].forEach(function (ev) {
+    window.addEventListener(ev, release, { passive: true });
+  });
+  window.addEventListener("scroll", function () {
+    if (!userMoved && window.scrollY !== 0) toTop();
+  }, { passive: true });
+  hold();
+  window.addEventListener("load", function () { if (!userMoved) hold(); });
+  window.addEventListener("pageshow", hold);
+  window.addEventListener("pagehide", function () { html.style.scrollSnapType = "none"; window.scrollTo(0, 0); });
   document.addEventListener("visibilitychange", function () {
-    if (document.visibilityState === "hidden") window.scrollTo(0, 0);
+    if (document.visibilityState === "hidden") { html.style.scrollSnapType = "none"; window.scrollTo(0, 0); }
   });
 
   var ITEMS = [
