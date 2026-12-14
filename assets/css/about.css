@@ -285,6 +285,7 @@
   font-size: 20px;
   line-height: 1.5;
   color: #464c53;
+  word-break: keep-all; /* lines break between words */
 }
 
 .design-cards__nav {
