@@ -11,7 +11,7 @@
     el.textContent = "";
     parts.forEach(function (part, n) {
       var s = document.createElement("span");
-      s.className = "ch";
+      s.className = part === "+" ? "ch ch--plus" : "ch";
       s.style.setProperty("--n", n);
       s.setAttribute("aria-hidden", "true");
       s.textContent = part;

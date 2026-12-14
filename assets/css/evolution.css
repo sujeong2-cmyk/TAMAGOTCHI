@@ -122,32 +122,6 @@ html.evo-page {
   visibility: hidden;
 }
 
-/* the pixel character from the home status bar walks along the line */
-.evo-runner {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 33px;
-  height: 33px;
-  pointer-events: none;
-  will-change: transform;
-}
-
-.evo-runner svg {
-  display: block;
-  width: 33px;
-  height: 33px;
-}
-
-.evo-runner.is-walking svg {
-  animation: runner-hop 0.5s steps(2, jump-none) infinite;
-}
-
-@keyframes runner-hop {
-  0% { transform: translateY(0); }
-  100% { transform: translateY(-3px); }
-}
-
 /* back to the top, after the last device */
 .evo-top {
   position: fixed;
@@ -283,22 +257,18 @@ html.evo-page {
   will-change: transform;
 }
 
+/* guide under "Meet the tamagochi !" (part of the map, scrolls away with it) */
 .evo-hint {
   position: absolute;
-  left: 50%;
-  bottom: 120px;
-  transform: translateX(-50%);
-  padding: 10px 18px;
-  border-radius: 8px;
-  background: rgba(5, 170, 170, 0.4);
+  left: 8px;
+  top: 186px;
+  width: 1512px;
   font-family: var(--ff-pixel);
   font-size: 16px;
+  line-height: 1.5;
+  text-align: center;
   white-space: nowrap;
-  transition: opacity 0.4s ease;
-}
-
-.evo-hint.is-hidden {
-  opacity: 0;
+  color: rgba(255, 255, 255, 0.75);
 }
 
 /* ===== Timeline (연도표) ===== */

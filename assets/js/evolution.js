@@ -49,7 +49,6 @@
   var snaps = document.querySelector("[data-snaps]");
   var tlList = document.querySelector("[data-timeline-list]");
   var tlFill = document.querySelector("[data-timeline-fill]");
-  var runner = document.querySelector("[data-runner]");
   var topBtn = document.querySelector("[data-top]");
   if (!evo || !camera || !detail) return;
 
@@ -200,7 +199,6 @@
 
   /* ---------- per-frame render from scroll position ---------- */
   var lastKey = "";
-  var lastRk = 0;
 
   function render() {
     var vh = VH(), vw = VW(), base = BASE(), zoomAt = ZOOM_AT();
@@ -227,19 +225,6 @@
       if (i === 0) fill = 0;
       if (seg >= N) { show = 0; morphK = 0; }
     }
-
-    // the walking character: where it stands on the line
-    var rk;
-    if (i < 0) rk = 0;
-    else if (seg >= N) rk = lerp(stops[N - 1], SAMPLES, clamp((seg - N) / (OUTRO / SEG), 0, 1));
-    else if (t < A_END && i > 0) rk = lerp(stops[i - 1], stops[i], easeInOut(clamp(t / A_END, 0, 1)));
-    else rk = stops[i];
-    var rp = pts[clamp(Math.round(rk), 0, SAMPLES)];
-    var rn = pts[clamp(Math.round(rk) + 4, 0, SAMPLES)];
-    var facing = rn.x < rp.x - 0.5 ? -1 : 1;
-    runner.style.transform = "translate(" + (rp.x - 16.5).toFixed(1) + "px," + (rp.y - 31).toFixed(1) + "px) scaleX(" + facing + ")";
-    runner.classList.toggle("is-walking", Math.abs(rk - lastRk) > 0.05);
-    lastRk = rk;
 
     // camera, kept inside the map
     var halfW = vw / (2 * scale), halfH = vh / (2 * scale);
@@ -290,7 +275,6 @@
       });
     }
     tlFill.style.setProperty("--p", fill.toFixed(4));
-    hint.classList.toggle("is-hidden", u > 0.15);
     topBtn.classList.toggle("is-shown", seg >= N - 1 + H_END + 0.05);
 
     requestAnimationFrame(render);
