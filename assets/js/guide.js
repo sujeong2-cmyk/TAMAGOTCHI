@@ -62,55 +62,67 @@
       spot.addEventListener("click", function () { showHotspot(spot); });
     });
 
-    /* phones (no cursor): scrolling through the section moves the lens part by part */
+    /* phones (no cursor): scrolling zooms the device into each part in turn, the view gliding from one to the next */
     var section = document.querySelector("[data-device-section]");
+    var view = document.querySelector("[data-device-view]");
     var mq = window.matchMedia("(max-width: 767px)");
     var spots = Array.prototype.slice.call(device.querySelectorAll(".device__hotspot"));
-    var steps = document.createElement("div");
-    steps.className = "part-steps";
-    steps.setAttribute("aria-hidden", "true");
-    spots.forEach(function () { steps.appendChild(document.createElement("i")); });
+    var partSteps = document.createElement("div");
+    partSteps.className = "part-steps";
+    partSteps.setAttribute("aria-hidden", "true");
+    spots.forEach(function () { partSteps.appendChild(document.createElement("i")); });
     var hintEl = document.querySelector(".guide-device__hint");
+    var labelHome = label.parentNode, labelNext = label.nextSibling;
     var ss = function (t) { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t); };
     var center = function (el) {
       return { x: el.offsetLeft + el.offsetWidth / 2, y: el.offsetTop + el.offsetHeight / 2 };
     };
-    var setLens = function (x, y) {
-      var w = device.offsetWidth, h = device.offsetHeight;
-      lens.style.setProperty("--lens-x", x + "px");
-      lens.style.setProperty("--lens-y", y + "px");
-      lens.style.setProperty("--zoomed-w", w * ZOOM + "px");
-      lens.style.setProperty("--zoomed-h", h * ZOOM + "px");
-      lens.style.setProperty("--zoomed-x", "calc(var(--lens-size) / 2 - " + x * ZOOM + "px)");
-      lens.style.setProperty("--zoomed-y", "calc(var(--lens-size) / 2 - " + y * ZOOM + "px)");
-    };
-    var lastPart = -2;
+    var ZOOM_IN = 1.8, START = 0.08;
+    var lastPart = -2, mobileOn = false;
     var onScroll = function () {
-      if (!mq.matches || !section) return;
-      if (!steps.parentNode && hintEl) hintEl.parentNode.insertBefore(steps, hintEl.nextSibling);
+      if (!mq.matches || !section || !view) {
+        if (mobileOn) {                         // back to the desktop layout
+          device.style.transform = "";
+          labelHome.insertBefore(label, labelNext);
+          if (partSteps.parentNode) partSteps.parentNode.removeChild(partSteps);
+          mobileOn = false; lastPart = -2; hide();
+        }
+        return;
+      }
+      if (!mobileOn) {
+        view.parentNode.insertBefore(label, view.nextSibling);
+        label.parentNode.insertBefore(partSteps, label.nextSibling);
+        mobileOn = true;
+      }
       var r = section.getBoundingClientRect();
       var span = section.offsetHeight - window.innerHeight;
       var p = Math.min(1, Math.max(0, -r.top / Math.max(1, span)));
-      var START = 0.06, n = spots.length;
-      if (p < START) {
-        if (lastPart !== -1) { hide(); lastPart = -1; }
-      } else {
+      var n = spots.length;
+      var c = { x: device.offsetWidth / 2, y: device.offsetHeight / 2 };
+      var f = c, zoom = 1, part = -1;
+      if (p >= START) {
         var seg = Math.min(n - 0.0001, (p - START) / (1 - START) * n);
         var i = Math.floor(seg), t = seg - i;
+        var k = ss(t / 0.45);                    // glide to the part, then stay on it
         var to = center(spots[i]);
-        var from = i > 0 ? center(spots[i - 1]) : to;
-        var k = ss(t / 0.4);                       // glide to the part, then stay on it
-        setLens(from.x + (to.x - from.x) * k, from.y + (to.y - from.y) * k);
-        lens.classList.add("is-visible");
-        device.classList.add("is-active");
-        var part = k > 0.5 ? i : Math.max(0, i - 1);
-        if (part !== lastPart) {
+        var from = i > 0 ? center(spots[i - 1]) : c;
+        f = { x: from.x + (to.x - from.x) * k, y: from.y + (to.y - from.y) * k };
+        // first part: zoom in from the whole device; later parts: pull back a little while moving
+        zoom = i === 0 ? 1 + (ZOOM_IN - 1) * k : ZOOM_IN - 0.45 * Math.sin(Math.PI * k);
+        part = k > 0.5 ? i : i - 1;
+      }
+      device.style.transform = "translate(" + ((c.x - f.x) * zoom).toFixed(2) + "px," + ((c.y - f.y) * zoom).toFixed(2) + "px) scale(" + zoom.toFixed(4) + ")";
+      if (part !== lastPart) {
+        if (part >= 0) {
           label.textContent = spots[part].getAttribute("data-label");
           label.classList.add("is-visible");
-          lastPart = part;
+        } else {
+          label.classList.remove("is-visible");
         }
+        lastPart = part;
+        if (hintEl) hintEl.classList.toggle("is-hidden", part >= 0);
+        Array.prototype.forEach.call(partSteps.children, function (d, j) { d.classList.toggle("is-on", j === part); });
       }
-      Array.prototype.forEach.call(steps.children, function (d, j) { d.classList.toggle("is-on", j === lastPart); });
     };
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll);

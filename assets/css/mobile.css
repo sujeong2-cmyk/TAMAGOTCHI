@@ -10,6 +10,32 @@
   body {
     min-width: 0;
     zoom: 1;
+    background: transparent;
+  }
+
+  /* one gradient that always fills the whole phone screen, behind Safari's bars too */
+  html {
+    background-color: var(--blue-light);
+  }
+
+  body::before {
+    content: "";
+    position: fixed;
+    z-index: -1;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 100lvh;
+    background-image: linear-gradient(168.91deg, var(--blue-deep) 39.037%, var(--blue-light) 99.247%);
+    pointer-events: none;
+  }
+
+  .about,
+  .guide,
+  .quiz,
+  .home,
+  .evo {
+    background: transparent !important;
   }
 
   .heading-xl {
@@ -51,6 +77,18 @@
     display: block;
     height: var(--m-head);
     pointer-events: none;
+  }
+
+  /* the notch / Dynamic Island strip takes the header's top colour
+     (also above the page when it's pulled down) */
+  .m-header::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: calc(100% - var(--m-bar) + 2px);
+    height: calc(var(--m-bar) + 200px);
+    background: #4a72cb;
   }
 
   /* same gradient as the Figma header image, stretched over the status area too */
@@ -168,7 +206,7 @@
   /* ---- 모바일홈 (726:458204, 393 × 852) ---- */
   .home {
     width: 100%;
-    height: 100svh;
+    height: 100lvh;
     min-height: 700px;
   }
 
@@ -178,7 +216,7 @@
     top: calc(50% - 71px - 491px);
     bottom: auto;
     width: 1512px;
-    height: 982px;
+    height: max(982px, calc(50% + 562px)); /* reaches the bottom on taller screens */
     object-fit: cover;
   }
 
@@ -398,6 +436,7 @@
     flex-direction: column;
     align-items: center;
     gap: 16px;
+    overflow: hidden;
     position: sticky;
     top: 0;
     height: 100svh;
@@ -409,13 +448,42 @@
   }
 
   .guide-device .magnifier {
-    transition: opacity 0.3s ease, transform 0.3s ease;
+    display: none;
+  }
+
+  /* the window the device zooms inside; edges fade into the background */
+  .device-view {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    align-self: center;
+    width: 100vw;
+    height: min(400px, calc(100svh - var(--m-head) - 300px));
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 36px, #000 calc(100% - 36px), transparent 100%);
+    mask-image: linear-gradient(to bottom, transparent 0, #000 36px, #000 calc(100% - 36px), transparent 100%);
+  }
+
+  .guide-device .device {
+    flex: none;
+    transform-origin: 50% 50%;
+    will-change: transform;
+  }
+
+  .guide-device .part-label {
+    position: static;
+    min-height: 39px;
+    font-size: 26px;
+    transform: translateY(-6px);
+  }
+
+  .guide-device .part-label.is-visible {
+    transform: none;
   }
 
   .part-steps {
     display: flex;
     gap: 8px;
-    margin-top: 70px;
   }
 
   .part-steps i {
@@ -431,8 +499,8 @@
 
   .guide-device__stage {
     height: auto;
-    padding: 28px 0 0;
-    gap: 64px;
+    padding: 0;
+    gap: 14px;
   }
 
   .device {
@@ -453,6 +521,10 @@
   .guide-device__hint {
     position: static;
     font-size: 13px;
+  }
+
+  .guide-device__hint.is-hidden {
+    opacity: 0;
   }
 
   .guide-input {

@@ -422,7 +422,8 @@
   .hint-touch { display: inline; }
 }
 
-.guide-device__sticky {
+.guide-device__sticky,
+.device-view {
   display: contents;
 }
 
