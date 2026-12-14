@@ -234,6 +234,24 @@
     height: var(--m-bar);
   }
 
+  /* 홈: the Dynamic Island / notch strip is the status-bar blue, and the bottom (behind
+     Safari's bar) continues the white clouds at the foot of the screen */
+  html.home-page {
+    background-color: #fff;
+  }
+
+  html.home-page body::after {
+    content: "";
+    position: fixed;
+    z-index: 1;
+    left: 0;
+    right: 0;
+    top: -200px;
+    height: calc(var(--m-bar) + 200px);
+    background-color: #5379ce;
+    pointer-events: none;
+  }
+
   .status-bar__runner {
     top: calc(var(--m-sat) + 12px);
     width: 24px;
