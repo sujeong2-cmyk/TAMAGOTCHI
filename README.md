@@ -18,5 +18,5 @@ Figma 디자인을 그대로 옮긴 다마고치 소개 웹사이트입니다. �
 - 폰트(DungGeunMo, BoldDungGeunMo)는 자주 쓰는 한글 2,350자 + 사이트 글자로 줄여서 넣었습니다. 드물게 쓰는 글자를 새로 넣으면 원본 폰트로 다시 만들어야 할 수 있어요.
 
 ## 배포
-`main` 브랜치에 push하면 `.github/workflows/pages.yml`이 자동으로 배포합니다.
-처음 한 번은 저장소 **Settings → Pages → Source**를 **GitHub Actions**로 설정하세요.
+GitHub Pages가 `main` 브랜치에서 바로 배포합니다 (Settings → Pages → Deploy from a branch → `main` / root).
+`main`에 push하면 1~2분 뒤 사이트에 반영됩니다.
