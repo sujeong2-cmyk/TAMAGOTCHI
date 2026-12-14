@@ -388,6 +388,16 @@
     height: 210px;
   }
 
+  /* 개발자: no break after "시작됐습니다." — the first two sentences run on as one paragraph */
+  .about-dev__text p:nth-child(-n + 2) {
+    display: inline;
+    margin: 0;
+  }
+
+  .about-dev__text p:nth-child(2)::before {
+    content: " ";
+  }
+
   .about-design {
     gap: 28px;
     padding-left: 0 !important;
