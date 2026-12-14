@@ -302,7 +302,24 @@
   }
   requestAnimationFrame(render);
 
-  topBtn.addEventListener("click", function () { smoothTo(0); });
+  topBtn.addEventListener("click", function () {
+    if (!window.matchMedia("(max-width: 767px)").matches) { smoothTo(0); return; }
+    // phones: jump straight to the top (no smooth scroll, no snap, momentum stopped)
+    var html = document.documentElement;
+    html.style.scrollSnapType = "none";
+    html.style.scrollBehavior = "auto";
+    html.style.overflow = "hidden";
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+    window.scrollTo(0, 0);
+    render();
+    requestAnimationFrame(function () {
+      window.scrollTo(0, 0);
+      html.style.overflow = "";
+      html.style.scrollBehavior = "";
+      html.style.scrollSnapType = "";
+      render();
+    });
+  });
 
   // keyboard: arrows move between devices
   document.addEventListener("keydown", function (e) {
