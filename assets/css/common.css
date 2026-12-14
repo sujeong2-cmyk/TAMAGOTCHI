@@ -281,3 +281,7 @@ button {
     transform: none;
   }
 }
+
+.evo-mhead {
+  display: none;
+}

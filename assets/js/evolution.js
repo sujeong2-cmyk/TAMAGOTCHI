@@ -46,6 +46,7 @@
   var detail = document.querySelector("[data-detail]");
   var morph = document.querySelector("[data-morph]");
   var hint = document.querySelector("[data-hint]");
+  var mhead = document.querySelector("[data-mhead]");
   var snaps = document.querySelector("[data-snaps]");
   var tlList = document.querySelector("[data-timeline-list]");
   var tlFill = document.querySelector("[data-timeline-fill]");
@@ -245,6 +246,12 @@
     var fx = halfW * 2 >= MAP_W ? MAP_W / 2 : clamp(focus.x, halfW, MAP_W - halfW);
     var fy = clamp(focus.y, halfH, MAP_H - halfH);
     var tx = vw / 2 - fx * scale, ty = vh / 2 - fy * scale;
+    // phones: the page heading sits above the map and fades out as the first close-up starts
+    if (mhead && mhead.offsetParent) {
+      var headK = 1 - clamp((u - INTRO) / (0.35 * SEG), 0, 1);
+      ty += (mhead.offsetTop + mhead.offsetHeight + 8) * smooth(headK);
+      mhead.style.opacity = headK.toFixed(3);
+    }
     camera.style.transform = "translate(" + tx.toFixed(2) + "px," + ty.toFixed(2) + "px) scale(" + scale.toFixed(4) + ")";
 
     // detail page

@@ -456,10 +456,18 @@
     height: 40px;
   }
 
-  /* the 2771px card flow at 50% → cards 150 × 175, back title 15px / text 10px (734:459696) */
+  /* 다마고치 시스템 카드 (모바일용, 734:459696): the card flow at 50% →
+     cards 150 × 175, border 0.5, radius 10, back title 15px / text 10px */
   .system-marquee {
-    zoom: 0.5;
-    width: calc(100% / 0.5);
+    width: 100%;
+    height: 262.5px;
+  }
+
+  .system-marquee__scale {
+    width: 5692px;
+    height: 525px;
+    transform: scale(0.5);
+    transform-origin: 0 0;
   }
 
   /* ---- 나와 맞는 다마고치 ---- */
@@ -509,7 +517,8 @@
   }
 
   .crack-egg {
-    zoom: 0.7;
+    scale: 0.7;
+    margin: -52.8px -44.7px;
   }
 
   .crack-dots {
@@ -530,13 +539,17 @@
     width: 100%;
   }
 
-  .result-char {
-    zoom: 0.55;
+  .result-char img {
+    width: auto !important;
+    height: 156px !important;
   }
 
-  /* 모바일용척도예시 (735:459920): the desktop chart at 55.5% → 353 × 111.6 */
+  /* 모바일용척도예시 (735:459920): the desktop chart at 55.5% → 353 × 111.6
+     (labels 11.1px, bars 235.3 × 18.3, 12.8px apart) */
   .scale {
-    zoom: 0.555;
+    transform: scale(0.555);
+    transform-origin: 0 0;
+    margin: 0 -282.98px -89.45px 0;
   }
 
   .scale__space {
@@ -561,6 +574,33 @@
 
   .evo {
     padding-top: var(--m-head);
+  }
+
+  /* heading like 다마고치 알아보기 / 플레이 가이드 (the in-map one is too small here) */
+  .evo-mhead {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    position: absolute;
+    z-index: 3;
+    left: 20px;
+    right: 20px;
+    top: 30px;
+    text-align: center;
+    pointer-events: none;
+  }
+
+  .evo-mhead__hint {
+    font-family: var(--ff-pixel);
+    font-size: 13px;
+    color: rgba(255, 255, 255, 0.55);
+    word-break: keep-all;
+  }
+
+  .evo-map__title,
+  .evo-hint {
+    display: none;
   }
 
   .evo-detail {

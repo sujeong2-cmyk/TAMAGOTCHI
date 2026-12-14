@@ -149,7 +149,10 @@
     });
 
     /* flow + manual left/right movement */
-    var marquee = track.parentElement;
+    var marquee = track.closest(".system-marquee");
+    // the flow can be drawn scaled (50% on phones): convert screen pixels to track pixels
+    var factor = function () { return (track.getBoundingClientRect().width / 5692) || 1; };
+    var downCard = null;
     var LOOP = 2846;                 // one full set of cards (from the Figma motion: -2846px)
     var SPEED = LOOP / 79.056;       // px per second (79.056s per loop)
     var offset = 0, hovering = false, dragging = false, moved = false;
@@ -181,28 +184,36 @@
     requestAnimationFrame(frame);
 
     marquee.addEventListener("pointerenter", function (e) { if (e.pointerType === "mouse") hovering = true; });
-    marquee.addEventListener("pointerleave", function () { hovering = false; });
+    marquee.addEventListener("pointerleave", function (e) { if (e.pointerType === "mouse") hovering = false; });
     marquee.addEventListener("focusin", function () { hovering = true; });
     marquee.addEventListener("focusout", function () { hovering = false; });
 
     marquee.addEventListener("pointerdown", function (e) {
       dragging = true; moved = false;
+      downCard = e.target.closest ? e.target.closest(".tama-card") : null;
       startX = lastX = e.clientX; startOffset = offset;
       lastT = performance.now(); velocity = 0; nudge = 0;
       marquee.setPointerCapture(e.pointerId);
     });
     marquee.addEventListener("pointermove", function (e) {
       if (!dragging) return;
-      var dx = (e.clientX - startX) / scale();
+      var dx = (e.clientX - startX) / factor();
       if (Math.abs(dx) > 4) { moved = true; marquee.classList.add("is-dragging"); }
       offset = startOffset + dx;
       var now = performance.now();
-      velocity = ((e.clientX - lastX) / scale()) / Math.max(0.001, (now - lastT) / 1000);
+      velocity = ((e.clientX - lastX) / factor()) / Math.max(0.001, (now - lastT) / 1000);
       lastX = e.clientX; lastT = now;
     });
-    var endDrag = function () {
+    var endDrag = function (e) {
       if (!dragging) return;
       dragging = false;
+      // a tap (no drag) on a card flips it — phones have no hover
+      if (!moved && e && e.type === "pointerup" && downCard && e.pointerType !== "mouse") {
+        var flip = !downCard.classList.contains("is-flipped");
+        track.querySelectorAll(".tama-card.is-flipped").forEach(function (c) { c.classList.remove("is-flipped"); });
+        if (flip) downCard.classList.add("is-flipped");
+        hovering = !!track.querySelector(".tama-card.is-flipped");
+      }
       marquee.classList.remove("is-dragging");
       if (performance.now() - lastT > 80) velocity = 0;
     };
@@ -214,7 +225,7 @@
       var dx = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : (e.shiftKey ? e.deltaY : 0);
       if (!dx) return;
       e.preventDefault();
-      offset -= dx;
+      offset -= dx / factor();
       velocity = 0; nudge = 0;
     }, { passive: false });
 
