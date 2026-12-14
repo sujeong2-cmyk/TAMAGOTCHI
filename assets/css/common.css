@@ -183,7 +183,9 @@ button {
   transform: translateY(-2px);
 }
 
-.site-menu-btn {
+/* mobile header + menu exist in the DOM but only show in mobile.css */
+.m-header,
+.m-menu {
   display: none;
 }
 

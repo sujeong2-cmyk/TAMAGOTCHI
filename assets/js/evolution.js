@@ -56,7 +56,8 @@
   function VW() { return stage.offsetWidth || MAP_W; }             // stage width in layout px (1512 on desktop)
   function BASE() { return Math.min(1, VW() / MAP_W); }            // map fits the width
   function ZOOM_AT() { return VW() >= 1000 ? ZOOM : Math.max(BASE() * ZOOM, (VW() * 0.55) / 200); }
-  function VH() { return window.innerHeight / z(); }
+  // height of the fixed stage (full screen on desktop, screen minus the header on mobile)
+  function VH() { return (stage && stage.offsetHeight) || window.innerHeight / z(); }
   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
   function lerp(a, b, t) { return a + (b - a) * t; }
   function smooth(t) { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); }
@@ -131,9 +132,20 @@
   layout();
   window.addEventListener("resize", layout);
 
-  function jumpTo(i) {
-    var y = (INTRO + (i + HOLD) * SEG) * VH() * z();
+  // smooth scroll with snap points switched off, otherwise iOS Safari stops at the nearest snap point
+  var snapTimer = 0;
+  function smoothTo(y) {
+    var html = document.documentElement;
+    html.style.scrollSnapType = "none";
+    clearTimeout(snapTimer);
+    var restore = function () { html.style.scrollSnapType = ""; window.removeEventListener("scrollend", restore); };
+    window.addEventListener("scrollend", restore);
+    snapTimer = setTimeout(restore, 2500);
     window.scrollTo({ top: y, behavior: "smooth" });
+  }
+
+  function jumpTo(i) {
+    smoothTo((INTRO + (i + HOLD) * SEG) * VH() * z());
   }
 
   /* ---------- timeline ---------- */
@@ -283,7 +295,7 @@
   }
   requestAnimationFrame(render);
 
-  topBtn.addEventListener("click", function () { window.scrollTo({ top: 0, behavior: "smooth" }); });
+  topBtn.addEventListener("click", function () { smoothTo(0); });
 
   // keyboard: arrows move between devices
   document.addEventListener("keydown", function (e) {

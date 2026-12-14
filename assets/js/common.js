@@ -37,15 +37,26 @@
       '<img src="assets/img/header-bg.png" alt="" />' +
       '<div class="site-header__inner">' +
       '<a class="site-logo" href="index.html" aria-label="Tamagotchi 홈으로"><span></span></a>' +
-      '<button type="button" class="site-menu-btn" aria-label="메뉴 열기" aria-expanded="false" aria-controls="site-nav"><span></span><span></span><span></span></button>' +
       '<nav class="site-nav" id="site-nav" aria-label="주요 메뉴">' + links + "</nav>" +
       "</div></div>" +
       '<img class="site-header__union" src="assets/img/header-union.svg" alt="" />' +
-      "</header>";
+      "</header>" +
+      /* 모바일용Header (729:459511) / 모바일용Header2 + 모바일메뉴화면 (729:459301) */
+      '<header class="m-header">' +
+      '<img class="m-header__bg" src="assets/img/m-header-bg.png" alt="" />' +
+      '<div class="m-header__row">' +
+      '<a class="m-logo" href="index.html" aria-label="Tamagotchi 홈으로"><span></span></a>' +
+      '<button type="button" class="m-menu-btn" aria-label="메뉴 열기" aria-expanded="false" aria-controls="m-menu">' +
+      '<img class="m-menu-btn__open" src="assets/img/m-menu.svg" alt="" />' +
+      '<img class="m-menu-btn__close" src="assets/img/m-close.svg" alt="" /></button>' +
+      "</div>" +
+      '<img class="m-header__union" src="assets/img/m-union.svg" alt="" />' +
+      "</header>" +
+      '<nav class="m-menu" id="m-menu" aria-label="주요 메뉴">' + links + "</nav>";
   }
   renderHeader();
 
-  var menuBtn = document.querySelector(".site-menu-btn");
+  var menuBtn = document.querySelector(".m-menu-btn");
   if (menuBtn) {
     menuBtn.addEventListener("click", function () {
       var open = document.body.classList.toggle("menu-open");
