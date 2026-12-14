@@ -34,7 +34,7 @@
     left: 0;
     right: 0;
     top: 0;
-    height: 100svh; /* ends at the visible bottom, where Safari's own bar colour takes over */
+    height: 100lvh; /* also fills the space Safari frees when its bars shrink */
     background-image: linear-gradient(168.91deg, var(--blue-deep) 39.037%, var(--blue-light) 99.247%);
     pointer-events: none;
   }
@@ -709,7 +709,7 @@
 
   .evo-stage {
     top: var(--m-head);
-    height: calc(100svh - var(--m-head));
+    height: calc(100lvh - var(--m-head)); /* fills the screen even with Safari's bars shrunk */
   }
 
   .evo {
