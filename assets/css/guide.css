@@ -6,14 +6,15 @@
 .guide > section {
   position: relative;
   width: 1512px;
-  height: 982px;
+  min-height: max(760px, calc(100vh / var(--z)));
 }
 
 /* ---- 1. 디바이스 + 돋보기 ---- */
 .guide-device {
   display: flex;
   flex-direction: column;
-  padding-top: 280px;
+  justify-content: center;
+  padding: 140px 0 20px;
 }
 
 .guide-device__head {
@@ -33,7 +34,7 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  height: 636px;
+  height: 600px;
   padding: 45.317px;
 }
 
@@ -175,17 +176,16 @@
   height: 100%;
   object-fit: cover;
   opacity: 0;
-  transform: translateX(var(--from, 40px));
-  transition: opacity 0.35s ease, transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+  transition: opacity 0.3s ease-out; /* Smart animate 300ms ease-out, as in the component set */
 }
 
 .input-steps__screen img.is-active {
   opacity: 1;
-  transform: none;
 }
 
 .input-steps__caption {
   min-height: 49.6px;
+  transition: opacity 0.3s ease-out;
   font-family: var(--ff-sans);
   font-weight: 700;
   font-size: 16.54px;
@@ -207,20 +207,20 @@
 .input-steps__arrow {
   width: 19.848px;
   height: 19.848px;
-  transition: opacity 0.2s ease, transform 0.15s ease;
+  color: #fff;
+  transition: color 0.3s ease-out;
 }
 
-.input-steps__arrow img {
+.input-steps__arrow svg {
+  display: block;
   width: 100%;
   height: 100%;
+  fill: currentColor;
 }
 
-.input-steps__arrow:hover:not(:disabled) {
-  transform: scale(1.25);
-}
-
+/* 1번의 이전, 4번의 다음 화살표는 컴포넌트처럼 회색(#8A949E) 비활성 */
 .input-steps__arrow:disabled {
-  opacity: 0.3;
+  color: #8a949e;
   cursor: default;
 }
 
@@ -243,6 +243,10 @@
 }
 
 .guide-system__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 1512px;
   padding: 0 75px;
 }
 
@@ -250,28 +254,50 @@
   white-space: nowrap;
 }
 
+.system-nav {
+  display: flex;
+  gap: 12px;
+}
+
+.system-nav__btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  border-radius: 50%;
+  transition: background-color 0.2s ease;
+}
+
+.system-nav__btn svg {
+  width: 20px;
+  height: 20px;
+}
+
+.system-nav__btn:hover {
+  background: rgba(255, 255, 255, 0.15);
+}
+
 .system-marquee {
   width: 1512px;
   height: 525px;
   overflow: hidden;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
 }
 
+.system-marquee.is-dragging {
+  cursor: grabbing;
+}
+
+/* moved by guide.js: flows left on its own, and can be dragged / swiped / scrolled sideways */
 .system-marquee__track {
   position: relative;
   width: 5692px;
   height: 525px;
-  animation: system-flow 79.056s linear infinite;
   will-change: transform;
-}
-
-.system-marquee:hover .system-marquee__track,
-.system-marquee:focus-within .system-marquee__track {
-  animation-play-state: paused;
-}
-
-@keyframes system-flow {
-  from { transform: translateX(0); }
-  to { transform: translateX(-2846px); }
 }
 
 .system-group {
@@ -293,6 +319,7 @@
   position: relative;
   width: 100%;
   height: 100%;
+  -webkit-transform-style: preserve-3d;
   transform-style: preserve-3d;
   transition: transform 560ms cubic-bezier(0.2, 0.75, 0.25, 1);
 }
@@ -320,6 +347,8 @@
 .tama-card__front {
   flex-direction: column;
   padding: 30px;
+  /* Safari needs an explicit 3D transform on both faces for backface-visibility to work */
+  transform: rotateY(0deg) translateZ(1px);
 }
 
 .tama-card__front img {
@@ -331,7 +360,7 @@
   flex-direction: column;
   justify-content: space-between;
   padding: 30px;
-  transform: rotateY(180deg);
+  transform: rotateY(180deg) translateZ(1px);
   text-align: center;
 }
 
@@ -351,4 +380,25 @@
   font-size: 22px;
   line-height: 1.6;
   word-break: keep-all;
+}
+
+/* Swap faces exactly halfway through the flip, so the card never shows a mirrored
+   back even where backface-visibility is unreliable (some Safari / WebKit builds). */
+.tama-card__front,
+.tama-card__back {
+  transition: visibility 0s linear 280ms;
+}
+
+.tama-card__back {
+  visibility: hidden;
+}
+
+.tama-card:hover .tama-card__back,
+.tama-card:focus-visible .tama-card__back {
+  visibility: visible;
+}
+
+.tama-card:hover .tama-card__front,
+.tama-card:focus-visible .tama-card__front {
+  visibility: hidden;
 }

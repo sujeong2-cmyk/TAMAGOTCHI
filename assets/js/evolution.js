@@ -1,9 +1,11 @@
-/* 다마고치의 진화: 스크롤에 따라 선이 그려지고, 다마고치가 나타나면 상세페이지(1~10)를 순서대로 보여준 뒤 다시 지도로 돌아온다. */
+/* 다마고치의 진화
+   스크롤하면 카메라가 선을 따라 1 → 10 순서로 이동하고, 각 다마고치에 다가가면 클로즈업된 뒤
+   그 기기가 그대로 상세페이지 이미지로 이어진다. 계속 스크롤하면 다시 지도로 빠져나와 다음 연도로 간다. */
 (function () {
   "use strict";
 
   var ITEMS = [
-    { year: "1996", name: "Original Tamagotchi", x: 847.076, y: 255.217, w: 194.412, h: 221.63, iw: 377.5, ih: 430,
+    { year: "1996", name: "Original Tamagotchi", x: 847.076, y: 255.217, w: 194.412, h: 221.63, iw: 377.5, ih: 430, go: 125, gi: 89,
       desc: ["달걀형 본체, 흑백 LCD, 세 개의 버튼으로 구성됨.", "먹이 주기, 청소, 건강 관리 등 일상적인 돌봄 행동을 중심으로 설계됨.", "휴대용 기기 안에 가상 생명체를 키우는 경험을 구현함."] },
     { year: "1997", name: "Osu/Mesu Tamagotchi", x: 310, y: 521, w: 197.349, h: 224.978,
       desc: ["수컷과 암컷을 구분한 기기 시리즈.", "기기 간 연결을 통해 짝짓기와 세대 계승을 구현.", "혼자 돌보는 플레이에 다른 기기와의 상호작용을 추가."] },
@@ -21,22 +23,42 @@
       desc: ["손목에 착용할 수 있는 시계형 디자인.", "터치스크린 기반 조작.", "별도 장식품같던 기기에서 몸에 착용하는 기기로 사용 방식이 변화함."] },
     { year: "2023", name: "Tamagotchi Uni", x: 338.521, y: 1976.71, w: 197.349, h: 224.978,
       desc: ["Wi-Fi 기능을 탑재.", "Tamaverse를 통해 네트워크 기반 콘텐츠와 상호작용을 제공.", "전 세계에 동일 기종을 동시 출시한 첫 시리즈."] },
-    { year: "2025", name: "Tamagotchi Paradise", chip: "물리 조작과 가상 세계의 결합", x: 718.04, y: 2060.204, w: 223.005, h: 224.978, iw: 441, ih: 445,
+    { year: "2025", name: "Tamagotchi Paradise", chip: "물리 조작과 가상 세계의 결합", x: 718.04, y: 2060.204, w: 223.005, h: 224.978, iw: 441, ih: 445, go: 92, gi: 58,
       desc: ["줌 다이얼을 새롭게 도입.", "세포 수준부터 우주 규모까지 네 단계로 돌봄 관점을 전환할 수 있음.", "필드와 캐릭터의 다양성을 강조함."] }
   ];
 
-  var PATH_LEFT = 219.24, PATH_TOP = 335.675; // where the trail SVG sits on the 1512px map
+  var N = ITEMS.length;
+  var MAP_W = 1512, MAP_H = 2705;
+  var PATH_LEFT = 219.24, PATH_TOP = 335.675;
+  var ZOOM = 1.85;          // close-up scale when arriving at a device
+  var INTRO = 0.7;          // screens of scroll before the first device
+  var SEG = 1.7;            // screens of scroll per device
+  var OUTRO = 0.5;
+  // phases inside one device segment (0 → 1)
+  var A_END = 0.42, M_END = 0.58, H_END = 0.84;
+  var HOLD = 0.71;          // snap point (middle of the detail hold)
 
-  var map = document.querySelector("[data-evo-map]");
+  var evo = document.querySelector("[data-evo]");
+  var stage = document.querySelector("[data-stage]");
+  var camera = document.querySelector("[data-camera]");
   var trail = document.querySelector("[data-trail]");
   var list = document.querySelector("[data-devices]");
-  var hint = document.querySelector("[data-hint]");
   var detail = document.querySelector("[data-detail]");
-  if (!map || !trail || !list || !detail) return;
+  var morph = document.querySelector("[data-morph]");
+  var hint = document.querySelector("[data-hint]");
+  var snaps = document.querySelector("[data-snaps]");
+  var tlList = document.querySelector("[data-timeline-list]");
+  var tlFill = document.querySelector("[data-timeline-fill]");
+  if (!evo || !camera || !detail) return;
 
-  function scale() { return window.__designScale || 1; }
+  function z() { return window.__designScale || 1; }
+  function VH() { return window.innerHeight / z(); }
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  function lerp(a, b, t) { return a + (b - a) * t; }
+  function smooth(t) { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); }
+  function easeInOut(t) { t = clamp(t, 0, 1); return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
 
-  /* ---------- devices on the map ---------- */
+  /* ---------- devices ---------- */
   var nodes = ITEMS.map(function (it, i) {
     var li = document.createElement("li");
     li.className = "evo-device";
@@ -45,194 +67,227 @@
     li.style.setProperty("--w", it.w + "px");
     li.style.setProperty("--h", it.h + "px");
     li.innerHTML =
-      '<div class="evo-label" aria-hidden="true">' +
-      '<span class="evo-label__chip">' + (it.chip || it.name) + "</span>" +
-      '<span class="evo-label__year">' + it.year + "</span></div>" +
-      '<button type="button" class="evo-device__btn" tabindex="-1" aria-label="' + it.year + " " + it.name + ' 자세히 보기">' +
-      '<img src="assets/img/evo-' + (i + 1) + '.png" alt="" /></button>';
-    li.querySelector("button").addEventListener("click", function () { openDetail(i, false); });
+      '<button type="button" class="evo-device__btn" aria-label="' + it.year + " " + it.name + ' 보기">' +
+      '<img src="assets/img/evo-' + (i + 1) + '.png" alt="" /></button>' +
+      '<div class="evo-label" aria-hidden="true"><span class="evo-label__chip">' + (it.chip || it.name) +
+      '</span><span class="evo-label__year">' + it.year + "</span></div>";
+    li.querySelector("button").addEventListener("click", function () { jumpTo(i); });
     list.appendChild(li);
     return li;
   });
+  var centers = ITEMS.map(function (it) { return { x: it.x + it.w / 2, y: it.y + it.h / 2 }; });
 
-  /* ---------- trail sampling ---------- */
+  /* ---------- path: where along the line each device sits ---------- */
   var total = trail.getTotalLength();
-  var SAMPLES = 1600;
-  var ys = new Float32Array(SAMPLES + 1);
+  var SAMPLES = 1200;
   var pts = [];
   for (var s = 0; s <= SAMPLES; s++) {
     var p = trail.getPointAtLength((total * s) / SAMPLES);
-    ys[s] = p.y + PATH_TOP;
     pts.push({ x: p.x + PATH_LEFT, y: p.y + PATH_TOP });
   }
-
-  // length along the trail where each device sits (closest sample to its centre)
-  var stops = ITEMS.map(function (it) {
-    var cx = it.x + it.w / 2, cy = it.y + it.h / 2, best = 0, bestD = Infinity;
+  var stops = centers.map(function (c) {
+    var best = 0, bestD = Infinity;
     pts.forEach(function (pt, k) {
-      var d = (pt.x - cx) * (pt.x - cx) + (pt.y - cy) * (pt.y - cy);
+      var d = (pt.x - c.x) * (pt.x - c.x) + (pt.y - c.y) * (pt.y - c.y);
       if (d < bestD) { bestD = d; best = k; }
     });
-    return (total * best) / SAMPLES;
+    return best;
   });
-  stops[0] = 0; // the trail starts from the first device
+  stops[0] = 0;
 
-  trail.style.strokeDasharray = total + " " + total;
-  trail.style.strokeDashoffset = String(total);
-
-  /* ---------- scroll → trail progress ---------- */
-  var drawn = 0;          // currently drawn length
-  var visited = 0;        // number of details already shown (in order)
-  var scrolled = false;
-  var locked = false;
-
-  function lengthForScroll() {
-    var z = scale();
-    var mapTop = map.getBoundingClientRect().top / z;          // map top relative to viewport (design px)
-    var target = -mapTop + (window.innerHeight / z) * 0.62;     // design y that the tip should reach
-    var k = 0;
-    while (k < SAMPLES && ys[k + 1] <= target) k++;
-    return (total * k) / SAMPLES;
+  function onPath(i, a) {
+    // camera focus while travelling from device i-1 to device i, following the line
+    var to = centers[i];
+    if (i === 0) {
+      var start = { x: MAP_W / 2, y: VH() / 2 };
+      var e = easeInOut(a);
+      return { x: lerp(start.x, to.x, e), y: lerp(start.y, to.y, e) };
+    }
+    var from = centers[i - 1];
+    var k = Math.round(lerp(stops[i - 1], stops[i], easeInOut(a)));
+    var pt = pts[clamp(k, 0, SAMPLES)];
+    if (a < 0.2) { var b = smooth(a / 0.2); return { x: lerp(from.x, pt.x, b), y: lerp(from.y, pt.y, b) }; }
+    if (a > 0.8) { var c = smooth((a - 0.8) / 0.2); return { x: lerp(pt.x, to.x, c), y: lerp(pt.y, to.y, c) }; }
+    return pt;
   }
 
-  function tick() {
-    var want = lengthForScroll();
-    // never run past the next device whose detail hasn't been shown yet
-    if (visited < ITEMS.length) want = Math.min(want, stops[visited]);
-    if (locked || want < drawn) want = drawn; // the trail only grows, never retracts
-    drawn += (want - drawn) * 0.12;
-    if (Math.abs(want - drawn) < 0.5) drawn = want;
-    trail.style.strokeDashoffset = String(Math.max(0, total - drawn));
-
-    var latest = 0;
-    nodes.forEach(function (n, i) {
-      if (i < visited || (drawn >= stops[i] - 1 && (i > 0 || scrolled))) n.classList.add("is-shown");
-      if (n.classList.contains("is-shown")) latest = i;
+  /* ---------- layout: scroll length + snap points ---------- */
+  function layout() {
+    var vh = VH();
+    var range = vh * (INTRO + N * SEG + OUTRO);
+    evo.style.height = range + vh + "px";
+    snaps.innerHTML = "";
+    var marks = [0];
+    for (var i = 0; i < N; i++) marks.push((INTRO + (i + HOLD) * SEG) * vh);
+    marks.push(range);
+    marks.forEach(function (y) {
+      var m = document.createElement("span");
+      m.style.top = y + "px";
+      snaps.appendChild(m);
     });
-    nodes.forEach(function (n, i) { n.classList.toggle("is-latest", i === latest); });
+  }
+  layout();
+  window.addEventListener("resize", layout);
 
-    // reached the next device → show its detail page
-    if (!locked && visited < ITEMS.length && drawn >= stops[visited] - 1 && (visited > 0 || scrolled)) {
-      var idx = visited;
-      locked = true;
-      nodes[idx].classList.add("is-shown", "is-current");
-      setTimeout(function () { openDetail(idx, true); }, 750);
-    }
-    requestAnimationFrame(tick);
+  function jumpTo(i) {
+    var y = (INTRO + (i + HOLD) * SEG) * VH() * z();
+    window.scrollTo({ top: y, behavior: "smooth" });
   }
 
-  window.addEventListener("scroll", function () {
-    if (window.scrollY > 20) {
-      scrolled = true;
-      hint.classList.add("is-hidden");
-    }
-  }, { passive: true });
+  /* ---------- timeline ---------- */
+  var tlItems = ITEMS.map(function (it, i) {
+    var li = document.createElement("li");
+    li.className = "evo-timeline__item";
+    li.style.left = (i / (N - 1)) * 100 + "%";
+    li.innerHTML = '<button type="button" aria-label="' + it.year + " " + it.name + '">' + it.year + "</button>";
+    li.querySelector("button").addEventListener("click", function () { jumpTo(i); });
+    tlList.appendChild(li);
+    return li;
+  });
 
-  // the first device is visible from the start
-  nodes[0].classList.add("is-shown");
-
-  /* ---------- detail overlay ---------- */
+  /* ---------- detail content + year roll ---------- */
   var nameEl = detail.querySelector("[data-detail-name]");
   var descEl = detail.querySelector("[data-detail-desc]");
-  var imgEl = detail.querySelector("[data-detail-img]");
   var prefixEl = detail.querySelector("[data-year-prefix]");
   var rollEl = detail.querySelector("[data-year-roll]");
-  var yearEl = detail.querySelector(".evo-year");
-  var countEl = detail.querySelector("[data-detail-count]");
-  var closeBtn = detail.querySelector("[data-detail-close]");
-  var closeLabel = detail.querySelector("[data-close-label]");
-  var openIndex = -1, fromFlow = false, openedAt = 0;
+  var slot = detail.querySelector("[data-img-slot]");
+  var shown = -1;
 
-  function buildRoll(two, prevTwo) {
-    // odometer: each digit spins through a strip of numbers and lands on the target
-    rollEl.innerHTML = "";
-    Array.from(two).forEach(function (d, i) {
-      var target = Number(d);
-      var start = prevTwo ? Number(prevTwo[i]) : 0;
-      var cycles = 2 + i; // the ones digit spins a little longer
-      var seq = [];
-      for (var n = start; n <= start + cycles * 10 + ((target - start + 10) % 10); n++) seq.push(n % 10);
-      var col = document.createElement("span");
-      col.className = "evo-digit";
-      var strip = document.createElement("span");
-      strip.className = "evo-digit__strip";
-      strip.innerHTML = seq.map(function (v) { return "<span>" + v + "</span>"; }).join("");
-      col.appendChild(strip);
-      rollEl.appendChild(col);
-      var dist = (seq.length - 1) * 255;
-      strip.animate(
-        [{ transform: "translateY(0)" }, { transform: "translateY(" + -dist + "px)" }],
-        { duration: 1500 + i * 350, delay: 250 + i * 120, easing: "cubic-bezier(0.15, 0.6, 0.15, 1)", fill: "both" }
-      );
-    });
-  }
-
-  function openDetail(i, flow) {
+  function showDetail(i) {
     var it = ITEMS[i];
-    openIndex = i;
-    fromFlow = flow;
-    openedAt = performance.now();
-    prefixEl.textContent = it.year.slice(0, 2);
-    buildRoll(it.year.slice(2), i > 0 ? ITEMS[i - 1].year.slice(2) : null);
-    yearEl.setAttribute("aria-label", it.year + "년");
-    imgEl.src = "assets/img/evo-" + (i + 1) + ".png";
-    imgEl.alt = it.name;
-    imgEl.style.width = (it.iw || 390) + "px";
-    imgEl.style.height = (it.ih || 445) + "px";
+    var prev = shown;
+    shown = i;
     nameEl.textContent = it.name;
     descEl.innerHTML = it.desc.map(function (l) { return "<p>" + l + "</p>"; }).join("");
-    countEl.textContent = i + 1 + " / " + ITEMS.length;
-    closeLabel.textContent = flow && i < ITEMS.length - 1 ? "다음 진화 보러가기" : "지도로 돌아가기";
+    detail.style.setProperty("--gap-outer", (it.go || 118) + "px");
+    detail.style.setProperty("--gap-inner", (it.gi || 83) + "px");
+    slot.style.setProperty("--iw", (it.iw || 390) + "px");
+    slot.style.setProperty("--ih", (it.ih || 445) + "px");
+    morph.src = "assets/img/evo-" + (i + 1) + ".png";
+    morph.alt = it.name;
+    prefixEl.textContent = it.year.slice(0, 2);   // 19 / 20 stays put
 
-    detail.hidden = false;
-    detail.classList.remove("is-open");
-    void detail.offsetWidth;
-    detail.classList.add("is-open");
-    document.body.classList.add("is-locked");
-    closeBtn.focus({ preventScroll: true });
-  }
-
-  function closeDetail() {
-    if (openIndex < 0) return;
-    var i = openIndex;
-    openIndex = -1;
-    detail.classList.remove("is-open");
-    document.body.classList.remove("is-locked");
-    nodes[i].classList.remove("is-current");
-    if (fromFlow) {
-      visited = Math.max(visited, i + 1);
-      locked = false;
+    var now = it.year.slice(2);
+    var before = prev >= 0 ? ITEMS[prev].year.slice(2) : null;
+    rollEl.innerHTML = "";
+    var strip = document.createElement("span");
+    strip.className = "evo-year__strip";
+    rollEl.appendChild(strip);
+    if (before === null || before === now) {
+      strip.innerHTML = "<span>" + now + "</span>";
+      if (before === null) {
+        strip.animate([{ transform: "translateY(255px)" }, { transform: "translateY(0)" }],
+          { duration: 650, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)" });
+      }
+      return;
     }
-    setTimeout(function () { if (openIndex < 0) detail.hidden = true; }, 450);
-    if (closedByKey) nodes[i].querySelector("button").focus({ preventScroll: true });
-    closedByKey = false;
+    // only the previous two digits scroll away and the new ones follow (forward = upward)
+    var forward = i > prev;
+    strip.innerHTML = forward
+      ? "<span>" + before + "</span><span>" + now + "</span>"
+      : "<span>" + now + "</span><span>" + before + "</span>";
+    strip.animate(
+      forward
+        ? [{ transform: "translateY(0)" }, { transform: "translateY(-255px)" }]
+        : [{ transform: "translateY(-255px)" }, { transform: "translateY(0)" }],
+      { duration: 650, delay: 120, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)", fill: "both" }
+    );
   }
 
-  var closedByKey = false;
-  closeBtn.addEventListener("keydown", function (e) {
-    if (e.key === "Enter" || e.key === " ") closedByKey = true;
-  });
+  /* ---------- per-frame render from scroll position ---------- */
+  var lastKey = "";
 
-  closeBtn.addEventListener("click", closeDetail);
+  function render() {
+    var vh = VH();
+    var u = (window.scrollY / z()) / vh;   // screens scrolled
+    var i, t, focus, scale = 1, show = 0, morphK = 0, current = -1, fill = 0;
+
+    if (u < INTRO) {
+      i = -1;
+      focus = { x: MAP_W / 2, y: vh / 2 };
+    } else {
+      var seg = (u - INTRO) / SEG;
+      i = Math.min(N - 1, Math.floor(seg));
+      t = seg - i;
+      if (seg >= N) t = 1 + (seg - N); // outro
+      var a = clamp(t / A_END, 0, 1);
+      var m = smooth((t - A_END) / (M_END - A_END));
+      var e = smooth((t - H_END) / (1 - H_END));
+      focus = t < A_END ? onPath(i, a) : centers[i];
+      scale = t < A_END ? lerp(1, ZOOM, smooth((a - 0.5) / 0.5)) : lerp(ZOOM, 1, e);
+      show = m * (1 - e);
+      morphK = show;
+      current = a > 0.5 ? i : i - 1;
+      fill = clamp((i - 1 + easeInOut(a)) / (N - 1), 0, 1);
+      if (i === 0) fill = 0;
+      if (seg >= N) { show = 0; morphK = 0; }
+    }
+
+    // camera, kept inside the map
+    var halfW = MAP_W / (2 * scale), halfH = vh / (2 * scale);
+    var fx = clamp(focus.x, halfW, MAP_W - halfW);
+    var fy = clamp(focus.y, halfH, MAP_H - halfH);
+    var tx = MAP_W / 2 - fx * scale, ty = vh / 2 - fy * scale;
+    camera.style.transform = "translate(" + tx.toFixed(2) + "px," + ty.toFixed(2) + "px) scale(" + scale.toFixed(4) + ")";
+
+    // detail page
+    if (show > 0.001 && i !== shown) showDetail(i);
+    detail.style.opacity = show.toFixed(3);
+    detail.classList.toggle("is-visible", show > 0.001);
+    detail.style.pointerEvents = show > 0.9 ? "auto" : "none";
+
+    // morph image: device on the map → image in the detail page
+    if (morphK > 0.001 && i >= 0) {
+      var it = ITEMS[i];
+      var sr = stage.getBoundingClientRect();
+      var r = slot.getBoundingClientRect();
+      var k = z();
+      var tgt = { x: (r.left - sr.left) / k, y: (r.top - sr.top) / k, w: r.width / k, h: r.height / k };
+      var src = { x: tx + it.x * scale, y: ty + it.y * scale, w: it.w * scale, h: it.h * scale };
+      var q = easeInOut(morphK);
+      var cx = lerp(src.x, tgt.x, q), cy = lerp(src.y, tgt.y, q), cw = lerp(src.w, tgt.w, q);
+      morph.style.width = tgt.w + "px";
+      morph.style.height = tgt.h + "px";
+      morph.style.transform = "translate(" + cx.toFixed(2) + "px," + cy.toFixed(2) + "px) scale(" + (cw / tgt.w).toFixed(4) + ")";
+      morph.style.visibility = "visible";
+    } else {
+      morph.style.visibility = "hidden";
+    }
+
+    // classes (only touched when something changed)
+    var key = [i, current, morphK > 0.001, show > 0.5].join("|");
+    if (key !== lastKey) {
+      lastKey = key;
+      nodes.forEach(function (n, j) {
+        n.classList.toggle("is-ahead", j > Math.max(current, 0));
+        n.classList.toggle("is-current", j === current && show < 0.5 && !(morphK > 0.001 && j === i));
+        n.classList.toggle("is-morphing", morphK > 0.001 && j === i);
+      });
+      var seenUpTo = i < 0 ? -1 : (t >= M_END ? i : i - 1);
+      var focusIdx = show > 0.5 ? i : current;
+      tlItems.forEach(function (li, j) {
+        li.classList.toggle("is-seen", j <= seenUpTo && j !== focusIdx);
+        li.classList.toggle("is-current", j === focusIdx);
+        li.classList.toggle("is-next", j === focusIdx + 1 || (focusIdx < 0 && j === 0));
+        var b = li.querySelector("button");
+        if (j === focusIdx) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current");
+      });
+    }
+    tlFill.style.setProperty("--p", fill.toFixed(4));
+    hint.classList.toggle("is-hidden", u > 0.15);
+
+    requestAnimationFrame(render);
+  }
+  requestAnimationFrame(render);
+
+  // keyboard: arrows move between devices
   document.addEventListener("keydown", function (e) {
-    if (e.key === "Escape") { closedByKey = true; closeDetail(); }
+    if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+    var u = (window.scrollY / z()) / VH();
+    var seg = (u - INTRO) / SEG - HOLD;
+    var target = e.key === "ArrowDown" ? Math.floor(seg + 1.001) : Math.ceil(seg - 1.001);
+    target = clamp(target, 0, N - 1);
+    e.preventDefault();
+    jumpTo(target);
   });
-  // scrolling down inside the detail page also returns to the map
-  detail.addEventListener("wheel", function (e) {
-    if (e.deltaY > 0 && performance.now() - openedAt > 1600) closeDetail();
-  }, { passive: true });
-  var touchY = 0;
-  detail.addEventListener("touchstart", function (e) { touchY = e.touches[0].clientY; }, { passive: true });
-  detail.addEventListener("touchend", function (e) {
-    if (touchY - e.changedTouches[0].clientY > 50 && performance.now() - openedAt > 1600) closeDetail();
-  });
-
-  // once every detail has been seen, devices become keyboard focusable
-  setInterval(function () {
-    nodes.forEach(function (n) {
-      n.querySelector("button").tabIndex = n.classList.contains("is-shown") ? 0 : -1;
-    });
-  }, 1000);
-
-  requestAnimationFrame(tick);
 })();

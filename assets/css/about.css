@@ -6,7 +6,7 @@
 .about > section {
   position: relative;
   width: 1512px;
-  height: 982px;
+  min-height: max(760px, calc(100vh / var(--z)));
 }
 
 /* ---- 1. 다마고치란? ---- */
@@ -53,9 +53,6 @@
   align-items: center;
   width: 1280px;
   padding: 60px 75px;
-  border-radius: 6px;
-  background: rgba(5, 170, 170, 0);
-  transition: background-color 0.35s ease;
   cursor: default;
   outline: none;
 }
@@ -100,24 +97,15 @@
   opacity: 1;
 }
 
-/* Hover variant (528:69644): teal panel, dark caption */
-.name-card:hover,
-.name-card:focus-visible {
-  background: rgba(5, 170, 170, 0.8);
-}
-
-.name-card:hover .name-card__meaning,
-.name-card:focus-visible .name-card__meaning {
-  color: #001717;
-}
-
+/* hover: no background panel, just a little hop on the letters */
 .name-card:hover .ch,
 .name-card:focus-visible .ch {
   transition-delay: 0s;
 }
 
-.name-card:hover .ch:nth-child(-n + 3) {
+.name-card:hover .ch {
   animation: char-bounce 0.6s ease;
+  animation-delay: calc(var(--n) * 0.05s);
 }
 
 @keyframes char-bounce {
@@ -184,8 +172,8 @@
   flex-direction: column;
   align-items: flex-start;
   justify-content: center;
-  gap: 84px;
-  padding: 140px 0 60px;
+  gap: 64px;
+  padding: 140px 0 50px;
 }
 
 .about-design__head {
@@ -296,21 +284,54 @@
   color: #464c53;
 }
 
+.design-cards__nav {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  width: 1512px;
+  padding: 0 75px;
+  margin-top: -32px; /* sits 32px under the cards */
+}
+
 .design-cards__progress {
-  position: absolute;
-  left: 75px;
-  bottom: 70px;
-  width: 200px;
-  height: 4px;
+  position: relative;
+  flex: 1;
+  height: 3px;
   background: rgba(255, 255, 255, 0.25);
+  overflow: hidden;
 }
 
 .design-cards__progress span {
-  display: block;
-  width: 100%;
+  position: absolute;
+  top: 0;
+  left: 0;
   height: 100%;
+  width: calc(var(--size, 0.5) * 100%);
   background: #fff;
-  transform-origin: 0 50%;
-  transform: scaleX(var(--p, 0.25));
-  transition: transform 0.15s linear;
+  transform: translateX(calc(var(--pos, 0) * (1 / var(--size, 0.5) - 1) * 100%));
+}
+
+.design-cards__btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  border-radius: 50%;
+  transition: background-color 0.2s ease, opacity 0.2s ease;
+}
+
+.design-cards__btn svg {
+  width: 20px;
+  height: 20px;
+}
+
+.design-cards__btn:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.design-cards__btn:disabled {
+  opacity: 0.3;
+  cursor: default;
 }

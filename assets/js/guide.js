@@ -81,22 +81,14 @@
 
     var go = function (to) {
       if (to < 0 || to >= imgs.length) return;
-      var dir = to > index ? 1 : -1;
-      imgs.forEach(function (img, i) {
-        if (i === to) {
-          img.style.setProperty("--from", 40 * dir + "px");
-          img.style.transition = "none";
-          img.classList.remove("is-active");
-          void img.offsetWidth;
-          img.style.transition = "";
-          img.classList.add("is-active");
-        } else {
-          img.style.setProperty("--from", -40 * dir + "px");
-          img.classList.remove("is-active");
-        }
-      });
+      imgs.forEach(function (img, i) { img.classList.toggle("is-active", i === to); });
+      var first = index === to;
       index = to;
-      cap.innerHTML = CAPTIONS[index];
+      var apply = function () {
+        cap.innerHTML = CAPTIONS[index];
+        cap.style.opacity = "1";
+      };
+      if (first) { apply(); } else { cap.style.opacity = "0"; setTimeout(apply, 150); }
       num.textContent = String(index + 1);
       prev.disabled = index === 0;
       next.disabled = index === imgs.length - 1;
@@ -154,6 +146,83 @@
         group.appendChild(card);
       });
       track.appendChild(group);
+    });
+
+    /* flow + manual left/right movement */
+    var marquee = track.parentElement;
+    var LOOP = 2846;                 // one full set of cards (from the Figma motion: -2846px)
+    var SPEED = LOOP / 79.056;       // px per second (79.056s per loop)
+    var offset = 0, hovering = false, dragging = false, moved = false;
+    var startX = 0, startOffset = 0, velocity = 0, lastX = 0, lastT = 0;
+    var nudge = 0;                   // remaining distance for arrow-button moves
+    var prevT = performance.now();
+
+    var wrap = function (v) { v %= LOOP; return v > 0 ? v - LOOP : v; };
+
+    var frame = function (t) {
+      var dt = Math.min(0.05, (t - prevT) / 1000);
+      prevT = t;
+      if (!dragging) {
+        if (Math.abs(velocity) > 0.5) {         // fling after a drag
+          offset += velocity * dt;
+          velocity *= Math.pow(0.04, dt);
+        } else if (Math.abs(nudge) > 0.5) {     // arrow buttons
+          var step = nudge * Math.min(1, dt * 8);
+          offset += step;
+          nudge -= step;
+        } else if (!hovering) {
+          offset -= SPEED * dt;
+        }
+      }
+      offset = wrap(offset);
+      track.style.transform = "translateX(" + offset.toFixed(2) + "px)";
+      requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
+
+    marquee.addEventListener("pointerenter", function (e) { if (e.pointerType === "mouse") hovering = true; });
+    marquee.addEventListener("pointerleave", function () { hovering = false; });
+    marquee.addEventListener("focusin", function () { hovering = true; });
+    marquee.addEventListener("focusout", function () { hovering = false; });
+
+    marquee.addEventListener("pointerdown", function (e) {
+      dragging = true; moved = false;
+      startX = lastX = e.clientX; startOffset = offset;
+      lastT = performance.now(); velocity = 0; nudge = 0;
+      marquee.setPointerCapture(e.pointerId);
+    });
+    marquee.addEventListener("pointermove", function (e) {
+      if (!dragging) return;
+      var dx = (e.clientX - startX) / scale();
+      if (Math.abs(dx) > 4) { moved = true; marquee.classList.add("is-dragging"); }
+      offset = startOffset + dx;
+      var now = performance.now();
+      velocity = ((e.clientX - lastX) / scale()) / Math.max(0.001, (now - lastT) / 1000);
+      lastX = e.clientX; lastT = now;
+    });
+    var endDrag = function () {
+      if (!dragging) return;
+      dragging = false;
+      marquee.classList.remove("is-dragging");
+      if (performance.now() - lastT > 80) velocity = 0;
+    };
+    marquee.addEventListener("pointerup", endDrag);
+    marquee.addEventListener("pointercancel", endDrag);
+
+    // trackpad / shift+wheel sideways scrolling
+    marquee.addEventListener("wheel", function (e) {
+      var dx = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : (e.shiftKey ? e.deltaY : 0);
+      if (!dx) return;
+      e.preventDefault();
+      offset -= dx;
+      velocity = 0; nudge = 0;
+    }, { passive: false });
+
+    document.querySelectorAll("[data-system-dir]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        velocity = 0;
+        nudge += -358 * Number(btn.getAttribute("data-system-dir"));
+      });
     });
   }
 })();

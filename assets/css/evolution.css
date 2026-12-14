@@ -1,9 +1,47 @@
-/* ===== Map ===== */
-.evo-map {
+/* ===== Scroll container + fixed stage ===== */
+html.evo-page {
+  scroll-snap-type: y proximity;
+}
+
+.evo {
   position: relative;
   width: 1512px;
-  height: 2705px;
+  /* height is set by evolution.js from the number of scroll steps */
+  background: var(--blue-deep);
+}
+
+.evo-snaps {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.evo-snaps span {
+  position: absolute;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  scroll-snap-align: start;
+}
+
+.evo-stage {
+  position: sticky;
+  top: 0;
+  width: 1512px;
+  height: calc(100vh / var(--z));
   overflow: hidden;
+  background-image: linear-gradient(168.91deg, var(--blue-deep) 39.037%, var(--blue-light) 99.247%);
+}
+
+/* the whole 1512 × 2705 map, moved and zoomed like a camera */
+.evo-camera {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1512px;
+  height: 2705px;
+  transform-origin: 0 0;
+  will-change: transform;
   background-image: linear-gradient(168.91deg, var(--blue-deep) 39.037%, var(--blue-light) 99.247%);
 }
 
@@ -49,36 +87,6 @@
   overflow: visible;
 }
 
-.evo-map__path [data-trail] {
-  transition: none;
-}
-
-.evo-map__hint {
-  position: fixed;
-  z-index: 10;
-  left: 50%;
-  bottom: 28px;
-  transform: translateX(-50%);
-  padding: 10px 18px;
-  border-radius: 8px;
-  background: rgba(5, 170, 170, 0.4);
-  font-family: var(--ff-pixel);
-  font-size: 16px;
-  white-space: nowrap;
-  animation: hint-bob 1.2s steps(2, jump-none) infinite;
-  transition: opacity 0.4s ease;
-}
-
-.evo-map__hint.is-hidden {
-  opacity: 0;
-  pointer-events: none;
-}
-
-@keyframes hint-bob {
-  0% { translate: 0 0; }
-  100% { translate: 0 -4px; }
-}
-
 .evo-map__devices {
   margin: 0;
   padding: 0;
@@ -95,10 +103,7 @@
   display: block;
   width: 100%;
   height: 100%;
-  opacity: 0;
-  transform: scale(0.2) rotate(-12deg);
-  transition: opacity 0.25s steps(3), transform 0.6s cubic-bezier(0.3, 1.6, 0.5, 1);
-  pointer-events: none;
+  transition: transform 0.25s ease, opacity 0.3s ease;
 }
 
 .evo-device__btn img {
@@ -108,19 +113,22 @@
   image-rendering: pixelated;
 }
 
-.evo-device.is-shown .evo-device__btn {
-  opacity: 1;
-  transform: none;
-  pointer-events: auto;
+.evo-device__btn:hover {
+  transform: translateY(-6px) scale(1.04);
 }
 
-.evo-device.is-shown .evo-device__btn:hover {
-  transform: translateY(-8px) scale(1.04);
-  transition-duration: 0.2s;
+/* not reached yet: a little faded so the eye follows the order */
+.evo-device.is-ahead .evo-device__btn {
+  opacity: 0.55;
 }
 
 .evo-device.is-current .evo-device__btn img {
   animation: device-wiggle 0.5s steps(2, jump-none) infinite;
+}
+
+/* hidden while its image is travelling into the detail page */
+.evo-device.is-morphing .evo-device__btn {
+  visibility: hidden;
 }
 
 @keyframes device-wiggle {
@@ -128,7 +136,7 @@
   100% { transform: rotate(3deg); }
 }
 
-/* label above each device (Frame 2147225289 style) */
+/* label above the device in focus (Frame 2147225289 style) */
 .evo-label {
   position: absolute;
   left: 50%;
@@ -136,15 +144,14 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  transform: translate(-50%, 10px);
+  transform: translate(-50%, 8px);
   opacity: 0;
-  transition: opacity 0.4s ease 0.3s, transform 0.5s ease 0.3s;
+  transition: opacity 0.3s ease, transform 0.4s ease;
   pointer-events: none;
 }
 
-/* like the design, only the newest device carries its year label (hover shows the others) */
-.evo-device.is-latest .evo-label,
-.evo-device.is-shown:hover .evo-label {
+.evo-device.is-current .evo-label,
+.evo-device:hover .evo-label {
   opacity: 1;
   transform: translate(-50%, 0);
 }
@@ -167,37 +174,29 @@
   color: var(--mint);
 }
 
-/* ===== Detail overlay (다마고치의 진화 상세페이지) ===== */
+/* ===== Detail (다마고치의 진화 상세페이지) ===== */
 .evo-detail {
-  position: fixed;
-  z-index: 40;
-  top: 0;
-  left: 0;
-  width: 1512px;
-  height: calc(100vh / var(--z));
+  position: absolute;
+  inset: 0;
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding-top: 140px;
+  padding: 140px 0 96px;
   background-image: linear-gradient(120.35deg, var(--blue-deep) 39.037%, var(--blue-light) 99.247%);
   opacity: 0;
-  transition: opacity 0.45s ease;
+  visibility: hidden;
+  pointer-events: none;
 }
 
-.evo-detail[hidden] {
-  display: none;
-}
-
-.evo-detail.is-open {
-  opacity: 1;
+.evo-detail.is-visible {
+  visibility: visible;
 }
 
 .evo-detail__inner {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 118px;
+  gap: var(--gap-outer, 118px);
   width: 1512px;
   padding: 0 75px;
 }
@@ -205,7 +204,7 @@
 .evo-detail__left {
   display: flex;
   align-items: center;
-  gap: 83px;
+  gap: var(--gap-inner, 83px);
 }
 
 .evo-year {
@@ -223,39 +222,28 @@
   display: block;
 }
 
+/* last two digits: only the previous number scrolls away (like the reference) */
 .evo-year__roll {
-  display: flex;
-  height: 255px;
-  overflow: hidden;
-}
-
-.evo-digit {
   display: block;
   height: 255px;
   overflow: hidden;
 }
 
-.evo-digit__strip {
+.evo-year__strip {
   display: flex;
   flex-direction: column;
-  transform: translateY(0);
-  will-change: transform;
 }
 
-.evo-digit__strip span {
+.evo-year__strip span {
   display: block;
   height: 255px;
-  text-align: center;
 }
 
-.evo-detail__img {
-  width: 390px;
-  height: 445px;
-  object-fit: contain;
-  image-rendering: pixelated;
-  transform: scale(0.6) translateY(40px);
-  opacity: 0;
-  transition: transform 0.7s cubic-bezier(0.3, 1.4, 0.5, 1) 0.15s, opacity 0.3s ease 0.15s;
+.evo-detail__imgslot {
+  display: block;
+  width: var(--iw, 390px);
+  height: var(--ih, 445px);
+  flex: none;
 }
 
 .evo-detail__text {
@@ -263,15 +251,6 @@
   flex-direction: column;
   gap: 20px;
   width: 452px;
-  opacity: 0;
-  transform: translateX(40px);
-  transition: opacity 0.6s ease 0.45s, transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) 0.45s;
-}
-
-.evo-detail.is-open .evo-detail__img,
-.evo-detail.is-open .evo-detail__text {
-  opacity: 1;
-  transform: none;
 }
 
 .evo-detail__name {
@@ -281,6 +260,7 @@
   font-size: 36px;
   line-height: 1.5;
   letter-spacing: 1px;
+  white-space: nowrap;
   color: var(--mint);
 }
 
@@ -292,23 +272,151 @@
   color: #fff;
 }
 
-.evo-detail__foot {
+/* the device image that travels from the map into the detail page */
+.evo-morph {
   position: absolute;
   left: 0;
-  right: 0;
-  bottom: 48px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 24px;
+  top: 0;
+  width: 100px;
+  height: 100px;
+  object-fit: contain;
+  image-rendering: pixelated;
+  transform-origin: 0 0;
+  visibility: hidden;
+  pointer-events: none;
+  will-change: transform;
 }
 
-.evo-detail__count {
+.evo-hint {
+  position: absolute;
+  left: 50%;
+  bottom: 120px;
+  transform: translateX(-50%);
+  padding: 10px 18px;
+  border-radius: 8px;
+  background: rgba(5, 170, 170, 0.4);
   font-family: var(--ff-pixel);
-  font-size: 18px;
-  color: rgba(255, 255, 255, 0.7);
+  font-size: 16px;
+  white-space: nowrap;
+  animation: hint-bob 1.2s steps(2, jump-none) infinite;
+  transition: opacity 0.4s ease;
 }
 
-body.is-locked {
-  overflow: hidden;
+.evo-hint.is-hidden {
+  opacity: 0;
+}
+
+@keyframes hint-bob {
+  0% { translate: 0 0; }
+  100% { translate: 0 -4px; }
+}
+
+/* ===== Timeline (연도표) ===== */
+.evo-timeline {
+  position: fixed;
+  z-index: 45;
+  left: 0;
+  bottom: 0;
+  width: 1512px;
+  height: 84px;
+  background: linear-gradient(to top, rgba(0, 0, 80, 0.55), rgba(0, 0, 80, 0));
+}
+
+.evo-timeline__track {
+  position: absolute;
+  left: 210px;
+  right: 210px;
+  top: 31px;
+  height: 2px;
+  background: rgba(255, 255, 255, 0.25);
+}
+
+.evo-timeline__fill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 100%;
+  width: 100%;
+  background: var(--mint);
+  transform-origin: 0 50%;
+  transform: scaleX(var(--p, 0));
+}
+
+.evo-timeline__list {
+  position: absolute;
+  left: 210px;
+  right: 210px;
+  top: 0;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.evo-timeline__item {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+}
+
+.evo-timeline__item button {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding-top: 25px;
+  font-family: var(--ff-pixel);
+  font-size: 15px;
+  line-height: 1;
+  color: rgba(255, 255, 255, 0.45);
+  transition: color 0.25s ease;
+}
+
+.evo-timeline__item button::before {
+  content: "";
+  width: 14px;
+  height: 14px;
+  box-sizing: border-box;
+  background: #1b2a8f;
+  border: 2px solid rgba(255, 255, 255, 0.45);
+  transition: background-color 0.25s ease, border-color 0.25s ease, transform 0.25s ease;
+}
+
+.evo-timeline__item.is-seen button {
+  color: #fff;
+}
+
+.evo-timeline__item.is-seen button::before {
+  background: var(--mint);
+  border-color: var(--mint);
+}
+
+.evo-timeline__item.is-current button {
+  color: var(--mint);
+}
+
+.evo-timeline__item.is-current button::before {
+  background: #fff;
+  border-color: #fff;
+  transform: scale(1.35);
+}
+
+.evo-timeline__item.is-next button {
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.evo-timeline__item.is-next button::after {
+  content: "NEXT";
+  position: absolute;
+  top: 4px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 10px;
+  letter-spacing: 1px;
+  color: var(--mint);
+}
+
+.evo-timeline__item button:hover {
+  color: #fff;
 }

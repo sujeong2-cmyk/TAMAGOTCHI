@@ -64,13 +64,25 @@
   var bar = document.querySelector(".design-cards__progress span");
   if (!scroller) return;
 
+  var prevBtn = document.querySelector('[data-cards-dir="-1"]');
+  var nextBtn = document.querySelector('[data-cards-dir="1"]');
   function updateProgress() {
-    if (!bar) return;
     var max = scroller.scrollWidth - scroller.clientWidth;
-    var visible = scroller.clientWidth / scroller.scrollWidth;
-    var p = max > 0 ? scroller.scrollLeft / max : 1;
-    bar.style.setProperty("--p", (visible + (1 - visible) * p).toFixed(3));
+    var size = scroller.clientWidth / scroller.scrollWidth;
+    var pos = max > 0 ? scroller.scrollLeft / max : 0;
+    if (bar) {
+      bar.style.setProperty("--size", size.toFixed(3));
+      bar.style.setProperty("--pos", pos.toFixed(3));
+    }
+    if (prevBtn) prevBtn.disabled = scroller.scrollLeft <= 2;
+    if (nextBtn) nextBtn.disabled = scroller.scrollLeft >= max - 2;
   }
+  [prevBtn, nextBtn].forEach(function (btn) {
+    if (!btn) return;
+    btn.addEventListener("click", function () {
+      scroller.scrollBy({ left: 704 * Number(btn.getAttribute("data-cards-dir")), behavior: "smooth" });
+    });
+  });
   scroller.addEventListener("scroll", updateProgress, { passive: true });
   window.addEventListener("resize", updateProgress);
   updateProgress();

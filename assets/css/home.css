@@ -1,7 +1,8 @@
 .home {
   position: relative;
   width: 1512px;
-  height: max(982px, calc(100vh / var(--z)));
+  height: calc(100vh / var(--z));
+  min-height: 700px;
   overflow: hidden;
   background-image: linear-gradient(168.91deg, var(--blue-deep) 39.037%, var(--blue-light) 99.247%);
 }
@@ -66,15 +67,15 @@
   position: absolute;
   z-index: 1;
   left: 0;
-  top: 50%;
+  top: 63px;
+  bottom: 0;
   width: 1512px;
-  height: 982px;
-  transform: translateY(-50%);
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
   gap: 50px;
-  padding-top: 308px;
+  padding-bottom: 80px;
 }
 
 .home__title {
@@ -128,13 +129,11 @@
 
 .egg-btn__egg {
   object-fit: cover;
-  transition: opacity 0.18s steps(2), transform 0.25s ease;
 }
 
+/* 기본 → 변화 swaps instantly (no dissolve) */
 .egg-btn__hatch {
-  opacity: 0;
-  transform: scale(0.85);
-  transition: opacity 0.18s steps(2), transform 0.3s cubic-bezier(0.3, 1.6, 0.5, 1);
+  visibility: hidden;
 }
 
 .egg-btn__label {
@@ -148,27 +147,17 @@
   text-align: center;
   white-space: nowrap;
   color: #000;
-  transition: opacity 0.15s ease;
 }
 
 /* Hover: 기본 → 변화 (egg hatches into the pixel creature) */
 .egg-btn:hover .egg-btn__egg,
-.egg-btn:focus-visible .egg-btn__egg {
-  opacity: 0;
-  transform: scale(1.05);
-}
-
+.egg-btn:focus-visible .egg-btn__egg,
 .egg-btn:hover .egg-btn__label,
 .egg-btn:focus-visible .egg-btn__label {
-  opacity: 0;
+  visibility: hidden;
 }
 
 .egg-btn:hover .egg-btn__hatch,
 .egg-btn:focus-visible .egg-btn__hatch {
-  opacity: 1;
-  transform: scale(1);
-}
-
-.egg-btn:active .egg-btn__hatch {
-  transform: scale(0.94);
+  visibility: visible;
 }
