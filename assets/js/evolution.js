@@ -17,11 +17,26 @@
       html.style.scrollSnapType = "";
     });
   };
-  toTop();
-  window.addEventListener("pageshow", function (e) {
-    if (e.persisted) { toTop(); window.dispatchEvent(new Event("scroll")); }
+  // Safari can put the old position back after the page has loaded, so keep resetting
+  // for a short while — until the visitor scrolls themselves
+  var userMoved = false;
+  ["touchstart", "wheel", "keydown", "pointerdown"].forEach(function (ev) {
+    window.addEventListener(ev, function () { userMoved = true; }, { passive: true });
   });
+  var resetSoon = function () {
+    userMoved = false;
+    toTop();
+    [0, 60, 200, 450, 800].forEach(function (ms) {
+      setTimeout(function () { if (!userMoved && window.scrollY !== 0) toTop(); }, ms);
+    });
+  };
+  resetSoon();
+  window.addEventListener("load", function () { if (!userMoved) resetSoon(); });
+  window.addEventListener("pageshow", resetSoon);
   window.addEventListener("pagehide", function () { window.scrollTo(0, 0); });
+  document.addEventListener("visibilitychange", function () {
+    if (document.visibilityState === "hidden") window.scrollTo(0, 0);
+  });
 
   var ITEMS = [
     { year: "1996", name: "Original Tamagotchi", x: 847.076, y: 255.217, w: 194.412, h: 221.63, iw: 377.5, ih: 430, go: 125, gi: 89,
