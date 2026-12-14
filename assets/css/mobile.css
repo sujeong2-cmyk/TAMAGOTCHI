@@ -1,5 +1,13 @@
 /* ===== Mobile layout (iPhone, ≤ 767px). Desktop design is untouched above this width. ===== */
 @media (max-width: 767px) {
+  br.m-only {
+    display: inline;
+  }
+
+  .d-only {
+    display: none;
+  }
+
   /* safe area (Dynamic Island): the header grows into it whenever the browser lets the page draw there */
   :root {
     --m-sat: env(safe-area-inset-top, 0px);

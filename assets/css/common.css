@@ -285,3 +285,8 @@ button {
 .evo-mhead {
   display: none;
 }
+
+/* line breaks / spaces for one layout only */
+.m-only {
+  display: none;
+}
