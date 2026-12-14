@@ -32,6 +32,11 @@
   width: 744px;
 }
 
+/* lines broken exactly as in the Figma text box */
+.about-intro__text .line {
+  white-space: nowrap;
+}
+
 /* ---- 2. 왜 다마고치일까? ---- */
 .about-name {
   display: flex;
@@ -181,6 +186,8 @@
 
 .design-cards {
   width: 1512px;
+  padding: 20px 0 24px;
+  margin: -20px 0 -24px;
   overflow-x: auto;
   overflow-y: hidden;
   scrollbar-width: none;

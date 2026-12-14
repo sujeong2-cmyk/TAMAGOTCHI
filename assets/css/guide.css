@@ -33,9 +33,9 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
   height: 600px;
-  padding: 45.317px;
+  padding: 70px 45.317px 0;
 }
 
 .guide-device__hint {
@@ -48,7 +48,8 @@
 }
 
 .device {
-  --lens-size: 250px;
+  --lens-size: 170px;
+  transform: translateX(18px); /* visual centre of the egg body (the dial makes it look right-heavy) */
   position: relative;
   width: 424.474px;
   height: 428.545px;
@@ -113,7 +114,7 @@
 
 .part-label {
   position: absolute;
-  top: calc(100% + 22px);
+  top: calc(100% + 60px); /* below the lens even when it sits on the A/B/C buttons */
   left: 50%;
   z-index: 5;
   width: max-content;

@@ -215,6 +215,11 @@
     text-align: left;
   }
 
+  .about-intro__text .line {
+    display: inline;
+    white-space: normal;
+  }
+
   .about-name {
     gap: 24px;
   }
@@ -332,13 +337,17 @@
   }
 
   .device {
-    --lens-size: 150px;
+    --lens-size: 120px;
     width: 300px;
     height: 302.88px;
   }
 
+  .device {
+    transform: translateX(10px);
+  }
+
   .part-label {
-    top: calc(100% + 10px);
+    top: calc(100% + 70px);
     font-size: 26px;
   }
 
