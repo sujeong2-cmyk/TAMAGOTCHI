@@ -181,7 +181,14 @@
 }
 
 .input-steps__screen img.is-active {
+  z-index: 2;
   opacity: 1;
+}
+
+.input-steps__screen img.is-under {
+  z-index: 1;
+  opacity: 1;
+  transition: none;
 }
 
 .input-steps__caption {

@@ -74,10 +74,14 @@
     var hintEl = document.querySelector(".guide-device__hint");
     var labelHome = label.parentNode, labelNext = label.nextSibling;
     var ss = function (t) { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t); };
+    // where the camera looks for each part (share of the device box); the A/B/C points sit on the buttons themselves
+    var FOCUS = [null, null, [0.273, 0.87], [0.438, 0.904], [0.608, 0.87]];
     var center = function (el) {
+      var j = spots.indexOf(el);
+      if (FOCUS[j]) return { x: FOCUS[j][0] * device.offsetWidth, y: FOCUS[j][1] * device.offsetHeight };
       return { x: el.offsetLeft + el.offsetWidth / 2, y: el.offsetTop + el.offsetHeight / 2 };
     };
-    var ZOOM_IN = 1.8, START = 0.08;
+    var ZOOM_IN = 1.8, ZOOM_BTN = 4.2, START = 0.08;
     var lastPart = -2, mobileOn = false;
     var onScroll = function () {
       if (!mq.matches || !section || !view) {
@@ -108,7 +112,10 @@
         var from = i > 0 ? center(spots[i - 1]) : c;
         f = { x: from.x + (to.x - from.x) * k, y: from.y + (to.y - from.y) * k };
         // first part: zoom in from the whole device; later parts: pull back a little while moving
-        zoom = i === 0 ? 1 + (ZOOM_IN - 1) * k : ZOOM_IN - 0.45 * Math.sin(Math.PI * k);
+        // A·B·C buttons sit close together, so they get a closer look
+        var zTo = i >= 2 ? ZOOM_BTN : ZOOM_IN;
+        var zFrom = i === 0 ? 1 : (i - 1 >= 2 ? ZOOM_BTN : ZOOM_IN);
+        zoom = zFrom + (zTo - zFrom) * k - (i === 0 ? 0 : 0.45 * Math.sin(Math.PI * k));
         part = k > 0.5 ? i : i - 1;
       }
       device.style.transform = "translate(" + ((c.x - f.x) * zoom).toFixed(2) + "px," + ((c.y - f.y) * zoom).toFixed(2) + "px) scale(" + zoom.toFixed(4) + ")";
@@ -143,12 +150,21 @@
     var num = steps.querySelector(".input-steps__num");
     var prev = steps.querySelector('[data-dir="-1"]');
     var next = steps.querySelector('[data-dir="1"]');
-    var index = 0;
+    var index = 0, underTimer = 0;
 
     var go = function (to) {
       if (to < 0 || to >= imgs.length) return;
-      imgs.forEach(function (img, i) { img.classList.toggle("is-active", i === to); });
+      // the new screen fades in on top of the old one, which stays fully shown underneath
+      // (no dip to the background halfway)
       var first = index === to;
+      imgs.forEach(function (img, i) {
+        img.classList.toggle("is-under", !first && i === index && i !== to);
+        img.classList.toggle("is-active", i === to);
+      });
+      clearTimeout(underTimer);
+      underTimer = setTimeout(function () {
+        imgs.forEach(function (img) { img.classList.remove("is-under"); });
+      }, 320);
       index = to;
       var apply = function () {
         cap.innerHTML = CAPTIONS[index];
