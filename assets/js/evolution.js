@@ -31,7 +31,7 @@
   var MAP_W = 1512, MAP_H = 2705;
   var PATH_LEFT = 219.24, PATH_TOP = 335.675;
   var ZOOM = 1.85;          // close-up scale when arriving at a device
-  var INTRO = 0.7;          // screens of scroll before the first device
+  var INTRO = 0.2;          // screens of scroll before the first device
   var SEG = 1.7;            // screens of scroll per device
   var OUTRO = 0.5;
   // phases inside one device segment (0 → 1)
@@ -217,7 +217,9 @@
       var m = smooth((t - A_END) / (M_END - A_END));
       var e = smooth((t - H_END) / (1 - H_END));
       focus = t < A_END ? onPath(i, a) : centers[i];
-      scale = t < A_END ? lerp(base, zoomAt, smooth((a - 0.5) / 0.5)) : lerp(zoomAt, base, e);
+      // the first device is already on screen, so its close-up starts right away
+      var zoomIn = i === 0 ? smooth(a) : smooth((a - 0.5) / 0.5);
+      scale = t < A_END ? lerp(base, zoomAt, zoomIn) : lerp(zoomAt, base, e);
       show = m * (1 - e);
       morphK = show;
       current = a > 0.5 ? i : i - 1;
