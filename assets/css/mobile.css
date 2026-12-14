@@ -405,6 +405,7 @@
   }
 
   .design-cards__track {
+    align-items: stretch; /* every card as tall as the tallest one */
     gap: 14px;
     padding: 0 20px;
   }
