@@ -82,7 +82,7 @@
   [prevBtn, nextBtn].forEach(function (btn) {
     if (!btn) return;
     btn.addEventListener("click", function () {
-      scroller.scrollBy({ left: 704 * Number(btn.getAttribute("data-cards-dir")), behavior: "smooth" });
+      scroller.scrollBy({ left: 560 * Number(btn.getAttribute("data-cards-dir")), behavior: "smooth" });
     });
   });
   scroller.addEventListener("scroll", updateProgress, { passive: true });
@@ -140,7 +140,7 @@
 
   /* keyboard support */
   scroller.addEventListener("keydown", function (e) {
-    if (e.key === "ArrowRight") { scroller.scrollBy({ left: 704, behavior: "smooth" }); e.preventDefault(); }
-    if (e.key === "ArrowLeft") { scroller.scrollBy({ left: -704, behavior: "smooth" }); e.preventDefault(); }
+    if (e.key === "ArrowRight") { scroller.scrollBy({ left: 560, behavior: "smooth" }); e.preventDefault(); }
+    if (e.key === "ArrowLeft") { scroller.scrollBy({ left: -560, behavior: "smooth" }); e.preventDefault(); }
   });
 })();

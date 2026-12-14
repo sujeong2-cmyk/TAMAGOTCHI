@@ -228,7 +228,7 @@
   align-items: flex-start;
   gap: 24.042px;
   flex: none;
-  width: 644px;
+  width: 500px;
   height: 378px;
   padding: 48.083px;
   overflow: hidden;
@@ -282,7 +282,7 @@
 .design-card__text {
   width: 100%;
   font-family: var(--ff-sans);
-  font-size: 22px;
+  font-size: 20px;
   line-height: 1.5;
   color: #464c53;
 }
