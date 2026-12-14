@@ -409,9 +409,20 @@
     padding: 0 20px;
   }
 
+  /* free, momentum swipe with a gentle snap; no hover lift on touch */
   .design-cards {
     width: 100%;
-    scroll-snap-type: x mandatory;
+    cursor: auto;
+    scroll-snap-type: x proximity;
+    overscroll-behavior-x: contain;
+    touch-action: pan-x pan-y;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .design-cards.is-in .design-card,
+  .design-cards.is-in .design-card:hover {
+    transform: none;
+    box-shadow: none;
   }
 
   .design-cards__track {
