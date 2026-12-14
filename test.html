@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>나와 맞는 다마고치 · TAMAGOTCHI</title>
+  <link rel="icon" href="assets/img/favicon.png" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+  <link rel="stylesheet" href="assets/css/common.css" />
+  <link rel="stylesheet" href="assets/css/test.css" />
+</head>
+<body data-page="test">
+  <div data-site-header></div>
+
+  <main class="quiz">
+    <!-- 시작 -->
+    <section class="screen screen--start is-active" data-screen="start" aria-labelledby="start-title">
+      <div class="screen__head">
+        <p class="eyebrow">Meet the tamagochi !</p>
+        <h1 id="start-title" class="heading-xl">나와 맞는 다마고치를 찾아봐요!</h1>
+      </div>
+      <button type="button" class="btn-mint" data-action="start">
+        다마고치 찾기 <img src="assets/img/arrow-btn.svg" alt="" />
+      </button>
+    </section>
+
+    <!-- 문항 1~4 (rendered by test.js) -->
+    <section class="screen screen--question" data-screen="question" aria-live="polite">
+      <div class="screen__head">
+        <p class="eyebrow" data-q-num>1</p>
+        <h2 class="heading-xl" data-q-title></h2>
+      </div>
+      <div class="choices" role="radiogroup" data-choices></div>
+      <button type="button" class="btn-mint btn-next" data-action="next" hidden>
+        <span data-next-label>다음 문제로</span> <img src="assets/img/arrow-btn.svg" alt="" />
+      </button>
+    </section>
+
+    <!-- 결과 로딩 (알 깨기) -->
+    <section class="screen screen--loading" data-screen="loading" aria-labelledby="loading-title">
+      <h2 id="loading-title" class="heading-xl loading-title">나와 맞는 다마고치가 태어나고 있어요.<br />알을 두드려 도와주세요!</h2>
+      <button type="button" class="crack-egg" data-egg data-stage="1" aria-label="알 두드리기 (1/5)">
+        <img class="crack-egg__base" src="assets/img/egg.webp" alt="" />
+        <span class="crack-egg__cracks" aria-hidden="true"></span>
+        <img class="crack-egg__open" src="assets/img/egg-5.svg" alt="" />
+      </button>
+      <ol class="crack-dots" aria-hidden="true"><li></li><li></li><li></li><li></li><li></li></ol>
+    </section>
+
+    <!-- 결과 -->
+    <section class="screen screen--result" data-screen="result" aria-labelledby="result-title">
+      <h2 id="result-title" class="heading-xl result-title"></h2>
+      <div class="result-body">
+        <div class="result-char"><img data-result-img src="" alt="" /></div>
+        <div class="scale" data-scale>
+          <span class="scale__label" style="left:0;top:9px">차분함</span>
+          <span class="scale__label" style="left:527px;top:9px">격렬함</span>
+          <span class="scale__label" style="left:0;top:67px">느긋함</span>
+          <span class="scale__label" style="left:527px;top:67px">적극적</span>
+          <span class="scale__label" style="left:0;top:122px">즐거움</span>
+          <span class="scale__label scale__label--wide" style="left:527px;top:122px">목표 성취</span>
+          <span class="scale__label" style="left:0;top:178px">독립적</span>
+          <span class="scale__label" style="left:527px;top:177px">교류적</span>
+          <div class="scale__bars"></div>
+        </div>
+      </div>
+      <button type="button" class="btn-mint btn-retry" data-action="retry">
+        다시 해보기 <img src="assets/img/arrow-btn.svg" alt="" />
+      </button>
+    </section>
+  </main>
+
+  <script src="assets/js/common.js"></script>
+  <script src="assets/js/test.js"></script>
+</body>
+</html>

@@ -1,0 +1,330 @@
+.quiz {
+  position: relative;
+  width: 1512px;
+  height: max(982px, calc(100vh / var(--z)));
+  overflow: hidden;
+  overflow: clip; /* stops focus from scrolling the stage sideways */
+  background-image: linear-gradient(168.91deg, var(--blue-deep) 39.037%, var(--blue-light) 99.247%);
+}
+
+.screen {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 50px;
+  padding: 140px 75px 60px;
+  text-align: center;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateX(80px);
+  transition: opacity 0.45s ease, transform 0.55s cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0s linear 0.55s;
+}
+
+.screen.is-active {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition: opacity 0.45s ease 0.1s, transform 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) 0.1s, visibility 0s;
+}
+
+.screen.is-leaving {
+  transform: translateX(-80px);
+}
+
+.screen__head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 25px;
+  width: 100%;
+}
+
+/* ---- Questions ---- */
+.choices {
+  display: flex;
+  flex-direction: column;
+  gap: 42px;
+  width: 420px;
+}
+
+.choice {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 420px;
+  padding: 16px 20px;
+  border: 1px solid var(--mint);
+  border-radius: 10px;
+  background: rgba(171, 226, 226, 0.1);
+  color: #fff;
+  font-family: var(--ff-pixel);
+  font-size: 19px;
+  line-height: 1.5;
+  white-space: nowrap;
+  transition: background-color 0.2s ease, color 0.2s ease, transform 0.15s ease;
+}
+
+.choice:hover {
+  background: rgba(171, 226, 226, 0.25);
+}
+
+/* 선택후 */
+.choice[aria-checked="true"] {
+  background: var(--mint);
+  color: #000;
+  animation: choice-pop 0.3s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+@keyframes choice-pop {
+  0% { transform: scale(0.96); }
+  100% { transform: scale(1); }
+}
+
+.btn-next[hidden] {
+  display: inline-flex;
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(12px);
+  pointer-events: none;
+}
+
+.btn-next {
+  transition: opacity 0.3s ease, transform 0.35s cubic-bezier(0.3, 1.5, 0.5, 1), background-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+/* ---- Loading: crack the egg ---- */
+.screen--loading {
+  justify-content: flex-start;
+  gap: 83px;
+  padding-top: 213.5px;
+}
+
+.loading-title {
+  width: 713px;
+  white-space: nowrap;
+}
+
+.crack-egg {
+  position: relative;
+  width: 298px;
+  height: 352px;
+  flex: none;
+  cursor: pointer;
+}
+
+.crack-egg.is-hit {
+  animation: egg-shake 0.35s ease;
+}
+
+@keyframes egg-shake {
+  0%, 100% { transform: rotate(0); }
+  20% { transform: rotate(-6deg); }
+  45% { transform: rotate(5deg); }
+  70% { transform: rotate(-3deg); }
+}
+
+.crack-egg__base {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 298px;
+  height: 349px;
+  object-fit: cover;
+}
+
+.crack-egg__cracks {
+  position: absolute;
+  inset: 0;
+}
+
+.crack-egg__cracks i {
+  position: absolute;
+  background: #000;
+}
+
+.crack-egg__open {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transform: scale(0.85);
+  transition: opacity 0.2s steps(2), transform 0.4s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+.crack-egg[data-stage="5"] .crack-egg__base,
+.crack-egg[data-stage="5"] .crack-egg__cracks {
+  opacity: 0;
+}
+
+.crack-egg[data-stage="5"] .crack-egg__open {
+  opacity: 1;
+  transform: none;
+}
+
+.crack-egg[data-stage="5"] {
+  cursor: default;
+}
+
+.crack-dots {
+  display: flex;
+  gap: 12px;
+  margin: -50px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.crack-dots li {
+  width: 12px;
+  height: 12px;
+  background: rgba(255, 255, 255, 0.3);
+  transition: background-color 0.2s ease;
+}
+
+.crack-dots li.is-on {
+  background: var(--mint);
+}
+
+/* ---- Result ---- */
+.screen--result {
+  gap: 83px;
+}
+
+.result-title {
+  white-space: nowrap;
+}
+
+.result-body {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 53px;
+  width: 1512px;
+}
+
+.result-char img {
+  display: block;
+  opacity: 0;
+  transform: translateY(30px) scale(0.8);
+  transition: opacity 0.4s ease, transform 0.6s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+.screen--result.is-shown .result-char img {
+  opacity: 1;
+  transform: none;
+  animation: char-idle 1.2s steps(2, jump-none) 0.8s infinite;
+}
+
+@keyframes char-idle {
+  0% { transform: translateY(0); }
+  100% { transform: translateY(-6px); }
+}
+
+.scale {
+  position: relative;
+  width: 636px;
+  height: 201.019px;
+  flex: none;
+}
+
+.scale__label {
+  position: absolute;
+  width: 77px;
+  height: 18px;
+  font-family: var(--ff-pixel);
+  font-size: 20px;
+  line-height: 18px;
+  letter-spacing: 1px;
+  text-align: center;
+  white-space: nowrap;
+  color: #fff;
+}
+
+.scale__label--wide {
+  width: 109px;
+}
+
+.scale__bars {
+  position: absolute;
+  left: 90px;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 23px;
+  width: 424px;
+}
+
+.bar {
+  position: relative;
+  width: 100%;
+  height: 33.005px;
+}
+
+.bar__track,
+.bar__fill {
+  position: absolute;
+  left: 0;
+  top: 30.3%;
+  bottom: 13.76%;
+}
+
+.bar__track {
+  right: 0;
+  background: rgba(255, 255, 255, 0.5);
+}
+
+.bar__fill {
+  width: 0;
+  background: var(--mint);
+  transition: width 1.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+  transition-delay: calc(0.5s + var(--i) * 0.18s);
+}
+
+.bar__char {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 33px;
+  height: 33px;
+  transition: left 1.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+  transition-delay: calc(0.5s + var(--i) * 0.18s);
+}
+
+.bar__char svg {
+  display: block;
+  width: 33px;
+  height: 33px;
+}
+
+.screen--result.is-shown .bar__fill {
+  width: var(--w);
+}
+
+.screen--result.is-shown .bar__char {
+  left: max(0px, calc(var(--w) - 28.5px));
+}
+
+.screen--result.is-shown .bar__char svg {
+  animation: char-run 0.22s steps(2, jump-none) calc(0.5s + var(--i) * 0.18s) 6;
+}
+
+@keyframes char-run {
+  0% { transform: translateY(0); }
+  100% { transform: translateY(-4px); }
+}
+
+.btn-retry {
+  position: absolute;
+  bottom: 90px;
+  left: 50%;
+  translate: -50% 0;
+  opacity: 0;
+  transition: opacity 0.4s ease 2s, transform 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.screen--result.is-shown .btn-retry {
+  opacity: 1;
+}

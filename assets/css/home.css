@@ -1,0 +1,174 @@
+.home {
+  position: relative;
+  width: 1512px;
+  height: max(982px, calc(100vh / var(--z)));
+  overflow: hidden;
+  background-image: linear-gradient(168.91deg, var(--blue-deep) 39.037%, var(--blue-light) 99.247%);
+}
+
+.home__bg {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 1512px;
+  height: 982px;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+/* ---- Status bar with marquee character ---- */
+.status-bar {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  left: 0;
+  width: 1512px;
+  height: 63px;
+  overflow: hidden;
+  background: #5379ce;
+  border: 0.2px solid #fff;
+}
+
+.status-bar__runner {
+  position: absolute;
+  top: 15px;
+  left: 0;
+  width: 33px;
+  height: 33px;
+  animation: status-marquee 10s linear infinite;
+}
+
+.pixel-char {
+  display: block;
+  width: 33px;
+  height: 33px;
+}
+
+.status-bar__runner .pixel-char {
+  animation: char-hop 0.5s steps(2, jump-none) infinite;
+}
+
+/* Marquee: right → left, starts in the centre like the design */
+@keyframes status-marquee {
+  0% { transform: translateX(714.5px); }
+  48.38% { transform: translateX(-33px); }
+  48.39% { transform: translateX(1512px); }
+  100% { transform: translateX(714.5px); }
+}
+
+@keyframes char-hop {
+  0% { transform: translateY(0); }
+  100% { transform: translateY(-3px); }
+}
+
+/* ---- Content ---- */
+.home__content {
+  position: absolute;
+  z-index: 1;
+  left: 0;
+  top: 50%;
+  width: 1512px;
+  height: 982px;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 50px;
+  padding-top: 308px;
+}
+
+.home__title {
+  width: 717.43px;
+  height: 66px;
+  margin: 0;
+  animation: title-in 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.home__title img {
+  width: 100%;
+  height: 100%;
+}
+
+@keyframes title-in {
+  from { opacity: 0; transform: translateY(-24px); }
+  to { opacity: 1; transform: none; }
+}
+
+.egg-nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 42.816px;
+  width: 100%;
+  padding: 59.466px 0;
+}
+
+.egg-btn {
+  position: relative;
+  display: block;
+  width: 153.914px;
+  height: 180.299px;
+  flex: none;
+  animation: egg-in 0.7s cubic-bezier(0.3, 1.4, 0.5, 1) both;
+  animation-delay: calc(0.35s + var(--i) * 0.1s);
+}
+
+@keyframes egg-in {
+  from { opacity: 0; transform: translateY(30px) scale(0.85); }
+  to { opacity: 1; transform: none; }
+}
+
+.egg-btn__egg,
+.egg-btn__hatch {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.egg-btn__egg {
+  object-fit: cover;
+  transition: opacity 0.18s steps(2), transform 0.25s ease;
+}
+
+.egg-btn__hatch {
+  opacity: 0;
+  transform: scale(0.85);
+  transition: opacity 0.18s steps(2), transform 0.3s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+.egg-btn__label {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 38.92%;
+  font-family: var(--ff-pixel-bold);
+  font-size: 18.894px;
+  line-height: 1.5;
+  text-align: center;
+  white-space: nowrap;
+  color: #000;
+  transition: opacity 0.15s ease;
+}
+
+/* Hover: 기본 → 변화 (egg hatches into the pixel creature) */
+.egg-btn:hover .egg-btn__egg,
+.egg-btn:focus-visible .egg-btn__egg {
+  opacity: 0;
+  transform: scale(1.05);
+}
+
+.egg-btn:hover .egg-btn__label,
+.egg-btn:focus-visible .egg-btn__label {
+  opacity: 0;
+}
+
+.egg-btn:hover .egg-btn__hatch,
+.egg-btn:focus-visible .egg-btn__hatch {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.egg-btn:active .egg-btn__hatch {
+  transform: scale(0.94);
+}

@@ -1,0 +1,316 @@
+.about {
+  width: 1512px;
+  background-image: linear-gradient(168.91deg, var(--blue-deep) 39.037%, var(--blue-light) 99.247%);
+}
+
+.about > section {
+  position: relative;
+  width: 1512px;
+  height: 982px;
+}
+
+/* ---- 1. 다마고치란? ---- */
+.about-intro {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 50px;
+  padding: 140px 75px 60px;
+  text-align: center;
+}
+
+.about-intro__head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 25px;
+  width: 100%;
+}
+
+.about-intro__text {
+  width: 744px;
+}
+
+/* ---- 2. 왜 다마고치일까? ---- */
+.about-name {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 57px;
+  padding: 140px 0 60px;
+}
+
+.about-name > h2 {
+  padding: 10px;
+  white-space: nowrap;
+}
+
+.name-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 1280px;
+  padding: 60px 75px;
+  border-radius: 6px;
+  background: rgba(5, 170, 170, 0);
+  transition: background-color 0.35s ease;
+  cursor: default;
+  outline: none;
+}
+
+.name-card__word {
+  height: 274px;
+  font-family: var(--ff-dotgothic);
+  font-size: 182.529px;
+  line-height: 1.5;
+  letter-spacing: 4.1484px;
+  color: var(--mint-soft);
+  white-space: nowrap;
+  text-align: center;
+}
+
+.name-card__word .ch {
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(60px) scale(0.6);
+  transition: opacity 0.5s steps(3), transform 0.6s cubic-bezier(0.3, 1.5, 0.5, 1), color 0.3s ease;
+  transition-delay: calc(var(--n) * 0.09s);
+}
+
+.name-card.is-in .name-card__word .ch {
+  opacity: 1;
+  transform: none;
+}
+
+.name-card__meaning {
+  min-width: 100%;
+  font-family: var(--ff-sans);
+  font-weight: 700;
+  font-size: 19px;
+  line-height: 1.5;
+  text-align: center;
+  color: #fff;
+  opacity: 0;
+  transition: opacity 0.6s ease 0.7s, color 0.3s ease;
+}
+
+.name-card.is-in .name-card__meaning {
+  opacity: 1;
+}
+
+/* Hover variant (528:69644): teal panel, dark caption */
+.name-card:hover,
+.name-card:focus-visible {
+  background: rgba(5, 170, 170, 0.8);
+}
+
+.name-card:hover .name-card__meaning,
+.name-card:focus-visible .name-card__meaning {
+  color: #001717;
+}
+
+.name-card:hover .ch,
+.name-card:focus-visible .ch {
+  transition-delay: 0s;
+}
+
+.name-card:hover .ch:nth-child(-n + 3) {
+  animation: char-bounce 0.6s ease;
+}
+
+@keyframes char-bounce {
+  40% { transform: translateY(-18px); }
+}
+
+/* ---- 3. 개발자 ---- */
+.about-dev {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 40px;
+  padding: 140px 0 60px;
+}
+
+.about-dev__head {
+  display: flex;
+  align-items: flex-start;
+  width: 100%;
+  height: 120px;
+  padding: 0 75px;
+}
+
+.about-dev__head h2 {
+  white-space: nowrap;
+}
+
+.about-dev__body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 30px;
+  width: 100%;
+  padding: 0 75px 0 560px;
+}
+
+.about-dev__photo {
+  position: relative;
+  width: 100%;
+  height: 372px;
+  overflow: hidden;
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 1.1s cubic-bezier(0.7, 0, 0.2, 1);
+}
+
+.about-dev__photo.is-in {
+  clip-path: inset(0 0 0 0);
+}
+
+.about-dev__photo img {
+  position: absolute;
+  left: 0;
+  top: -40px;
+  width: 100%;
+  height: calc(100% + 80px);
+  object-fit: cover;
+  transform: translateY(var(--py, 0px)) scale(1.04);
+  will-change: transform;
+}
+
+/* ---- 4. 디자인 특징 ---- */
+.about-design {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 84px;
+  padding: 140px 0 60px;
+}
+
+.about-design__head {
+  height: 120px;
+  padding: 0 75px;
+}
+
+.about-design__head h2 {
+  white-space: nowrap;
+}
+
+.design-cards {
+  width: 1512px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  cursor: grab;
+  scroll-snap-type: x proximity;
+  overscroll-behavior-x: contain;
+  outline: none;
+}
+
+.design-cards::-webkit-scrollbar {
+  display: none;
+}
+
+.design-cards.is-dragging {
+  cursor: grabbing;
+  scroll-snap-type: none;
+}
+
+.design-cards.is-dragging .design-card {
+  pointer-events: none;
+}
+
+.design-cards__track {
+  display: flex;
+  align-items: flex-start;
+  gap: 60px;
+  width: max-content;
+  margin: 0;
+  padding: 0 75px;
+  list-style: none;
+}
+
+.design-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 24.042px;
+  flex: none;
+  width: 644px;
+  height: 378px;
+  padding: 48.083px;
+  overflow: hidden;
+  border: 1.503px solid #b1b8be;
+  border-top-width: 1px;
+  border-radius: 18.031px;
+  background: #fff;
+  scroll-snap-align: start;
+  scroll-margin-left: 75px;
+  opacity: 0;
+  transform: translateX(160px);
+  transition: opacity 0.7s ease, transform 0.9s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.25s ease;
+  transition-delay: calc(var(--i) * 0.12s);
+  user-select: none;
+}
+
+.design-cards.is-in .design-card {
+  opacity: 1;
+  transform: none;
+}
+
+.design-cards.is-in .design-card:hover {
+  transform: translateY(-8px);
+  transition-delay: 0s;
+  box-shadow: 0 16px 0 rgba(0, 0, 0, 0.12);
+}
+
+.design-card__badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 36.063px;
+  padding: 0 12.021px;
+  border-radius: 6.01px;
+  background: var(--mint-soft);
+  color: var(--teal);
+  font-family: var(--ff-sans);
+  font-size: 22.539px;
+  line-height: 1.5;
+}
+
+.design-card__title {
+  margin: 0;
+  font-family: var(--ff-pixel-bold);
+  font-size: 28.549px;
+  line-height: 1.5;
+  color: #1e2124;
+  white-space: nowrap;
+}
+
+.design-card__text {
+  width: 100%;
+  font-family: var(--ff-sans);
+  font-size: 25.544px;
+  line-height: 1.5;
+  color: #464c53;
+}
+
+.design-cards__progress {
+  position: absolute;
+  left: 75px;
+  bottom: 70px;
+  width: 200px;
+  height: 4px;
+  background: rgba(255, 255, 255, 0.25);
+}
+
+.design-cards__progress span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: #fff;
+  transform-origin: 0 50%;
+  transform: scaleX(var(--p, 0.25));
+  transition: transform 0.15s linear;
+}

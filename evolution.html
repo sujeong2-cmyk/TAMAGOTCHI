@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>다마고치의 진화 · TAMAGOTCHI</title>
+  <link rel="icon" href="assets/img/favicon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@700&display=swap" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+  <link rel="stylesheet" href="assets/css/common.css" />
+  <link rel="stylesheet" href="assets/css/evolution.css" />
+</head>
+<body data-page="evolution">
+  <div data-site-header></div>
+
+  <main class="evo-map" data-evo-map>
+    <img class="evo-map__stars" src="assets/img/evo-stars.svg" alt="" />
+    <img class="evo-map__cloud" src="assets/img/evo-cloud.png" alt="" />
+
+    <p class="eyebrow evo-map__title">Meet the tamagochi !</p>
+
+    <div class="evo-map__path" aria-hidden="true">
+      <svg viewBox="0 0 1050.73 1879.21" fill="none" xmlns="http://www.w3.org/2000/svg" focusable="false">
+<g>
+<path data-trail d="M828.54 75.9688H440.479V98.4605H294.956V120.952H222.194V143.444H173.687V165.935H149.433V300.886H173.687V323.377H185.887M253.716 345.869H294.956V368.361H391.971V390.852H537.494V413.344H658.763V435.836H731.525V458.327H780.033V480.819H828.54V503.311H852.794V525.802H877.048V660.752H852.794V683.244H828.54V705.736H780.033V728.227H707.271V750.719H294.956V773.211H125.179V795.702H52.4174V818.194H28.1635V863.177H3.90969V953.144H28.1635V998.127H76.6712V1020.62H125.179V1043.11H222.194V1065.6H731.525V1088.09H901.302V1110.59H949.809V1133.08H998.317V1155.57H1022.57V1200.55H1046.82V1313.01H1022.57V1357.99H998.317V1380.49H949.809V1402.98H901.302V1425.47H755.779V1447.96H319.21V1470.45H222.194V1492.94H149.433V1515.44H125.179V1537.93H100.925V1560.42H76.6712V1627.89H52.4174V1650.39H76.6712V1695.37H100.925V1717.86H125.179V1740.35H173.687V1762.84H246.448V1785.34H416.225V1807.83H683.017V1830.32H755.779V1852.81H780.033V1875.3H804.286" stroke-width="7.81938" stroke="url(#paint0_linear_0_41)"/>
+<rect id="Rectangle 240663792" x="851.474" y="64.7137" width="28.3572" height="8.4406" fill="#05AAAA"/>
+<rect id="Rectangle 240663793" x="870.38" y="56.2694" width="9.4524" height="8.4406" fill="#05AAAA"/>
+<rect id="Rectangle 240663794" x="879.835" y="47.8252" width="9.4524" height="8.4406" fill="#05AAAA"/>
+<rect id="Rectangle 240663795" x="886.13" y="16.8826" width="9.4524" height="8.4406" fill="#05AAAA"/>
+<rect id="Rectangle 240663796" x="933.393" width="9.4524" height="8.4406" fill="#05AAAA"/>
+</g>
+<defs>
+<linearGradient id="paint0_linear_0_41" x1="525.367" y1="75.9688" x2="525.367" y2="1983.54" gradientUnits="userSpaceOnUse">
+<stop stop-color="#05AAAA"/>
+<stop offset="1" stop-color="white"/>
+</linearGradient>
+</defs>
+</svg>
+    </div>
+
+    <ol class="evo-map__devices" data-devices aria-label="다마고치 진화 순서"></ol>
+
+    <p class="evo-map__hint" data-hint>스크롤을 내려 다마고치의 진화를 따라가 보세요 ↓</p>
+  </main>
+
+  <!-- 상세페이지 (각 다마고치) -->
+  <div class="evo-detail" data-detail role="dialog" aria-modal="true" aria-labelledby="detail-name" hidden>
+    <div class="evo-detail__inner">
+      <div class="evo-detail__left">
+        <p class="evo-year" aria-label="">
+          <span class="evo-year__fixed" data-year-prefix>19</span><span class="evo-year__roll" data-year-roll aria-hidden="true"></span>
+        </p>
+        <img class="evo-detail__img" data-detail-img src="" alt="" />
+      </div>
+      <div class="evo-detail__text">
+        <h2 id="detail-name" class="evo-detail__name" data-detail-name></h2>
+        <div class="evo-detail__desc" data-detail-desc></div>
+      </div>
+    </div>
+    <div class="evo-detail__foot">
+      <span class="evo-detail__count" data-detail-count>1 / 10</span>
+      <button type="button" class="btn-mint" data-detail-close>
+        <span data-close-label>다음 진화 보러가기</span> <img src="assets/img/arrow-btn.svg" alt="" />
+      </button>
+    </div>
+  </div>
+
+  <script src="assets/js/common.js"></script>
+  <script src="assets/js/evolution.js"></script>
+</body>
+</html>

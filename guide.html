@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>플레이 가이드 · TAMAGOTCHI</title>
+  <link rel="icon" href="assets/img/favicon.png" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+  <link rel="stylesheet" href="assets/css/common.css" />
+  <link rel="stylesheet" href="assets/css/guide.css" />
+</head>
+<body data-page="guide">
+  <div data-site-header></div>
+
+  <main class="guide">
+    <!-- 다마고치 디바이스 (돋보기 인터랙션) -->
+    <section class="guide-device" aria-labelledby="device-title">
+      <div class="guide-device__head">
+        <p class="eyebrow reveal">How to play?</p>
+        <h1 id="device-title" class="heading-xl reveal" style="--delay: .1s">다마고치 디바이스를 알아보자.</h1>
+      </div>
+      <div class="guide-device__stage">
+        <div class="device" data-magnifier>
+          <img class="device__image pixelated" src="assets/img/97b984f6eaead9c8.png" alt="파란색 픽셀 다마고치 디바이스" draggable="false" />
+          <button type="button" class="device__hotspot" style="left:31%;top:9%;width:38%;height:22%" data-label="통신 부위" aria-label="통신 부위 확대 보기"></button>
+          <button type="button" class="device__hotspot" style="left:67%;top:18%;width:23%;height:31%" data-label="줌 다이얼" aria-label="줌 다이얼 확대 보기"></button>
+          <button type="button" class="device__hotspot" style="left:27%;top:65%;width:14%;height:20%" data-label="A버튼" aria-label="A버튼 확대 보기"></button>
+          <button type="button" class="device__hotspot" style="left:41%;top:67%;width:11%;height:20%" data-label="B버튼" aria-label="B버튼 확대 보기"></button>
+          <button type="button" class="device__hotspot" style="left:52%;top:65%;width:14%;height:20%" data-label="C버튼" aria-label="C버튼 확대 보기"></button>
+          <div class="magnifier" aria-hidden="true">
+            <img class="magnifier__ring" src="assets/img/3d8aa1692d6f5124.svg" alt="" />
+          </div>
+          <span class="part-label" aria-live="polite"></span>
+        </div>
+        <p class="guide-device__hint">기기 위에 마우스를 올려 돋보기로 살펴보세요</p>
+      </div>
+    </section>
+
+    <!-- 글자 입력 방법 -->
+    <section class="guide-input" aria-labelledby="input-title">
+      <h2 id="input-title" class="heading-xl reveal">글자 입력 방법을 알아보자.</h2>
+      <div class="input-steps reveal" style="--delay: .15s" data-steps>
+        <div class="input-steps__screen">
+          <img class="is-active" src="assets/img/input-1.png" alt="글자 입력 1단계 화면" />
+          <img src="assets/img/input-2.png" alt="글자 입력 2단계 화면" />
+          <img src="assets/img/input-3.png" alt="글자 입력 3단계 화면" />
+          <img src="assets/img/input-4.png" alt="글자 입력 4단계 화면" />
+        </div>
+        <p class="input-steps__caption" aria-live="polite"></p>
+        <div class="input-steps__pager">
+          <button type="button" class="input-steps__arrow" data-dir="-1" aria-label="이전 단계"><img src="assets/img/arrow-left-w.svg" alt="" /></button>
+          <span class="input-steps__num">1</span>
+          <button type="button" class="input-steps__arrow" data-dir="1" aria-label="다음 단계"><img src="assets/img/arrow-right-w.svg" alt="" /></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 다마고치 시스템 -->
+    <section class="guide-system" aria-labelledby="system-title">
+      <div class="guide-system__head">
+        <h2 id="system-title" class="heading-xl reveal">다마고치에는 어떤 시스템이 있을까?</h2>
+      </div>
+      <div class="system-marquee" aria-label="다마고치 시스템 카드. 카드에 마우스를 올리면 뒤집혀 설명이 보입니다.">
+        <div class="system-marquee__track" data-system-track></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="assets/js/common.js"></script>
+  <script src="assets/js/guide.js"></script>
+</body>
+</html>

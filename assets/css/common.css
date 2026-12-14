@@ -1,0 +1,293 @@
+/* ===== Fonts ===== */
+@font-face {
+  font-family: "DungGeunMo";
+  src: url("../fonts/DungGeunMo.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "BoldDungGeunMo";
+  src: url("../fonts/BoldDungGeunMo.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --z: 1; /* design-to-screen scale, set by common.js (design width 1512px) */
+  --blue-deep: #000084;
+  --blue-light: #6399e3;
+  --mint: #abe2e2;
+  --mint-soft: #ddf8f8;
+  --teal: #05aaaa;
+  --nav-dim: #b1cefb;
+  --ff-pixel: "DungGeunMo", "Courier New", monospace;
+  --ff-pixel-bold: "BoldDungGeunMo", "DungGeunMo", monospace;
+  --ff-sans: "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --ff-pixelify: "Pixelify Sans", "DungGeunMo", monospace;
+  --ff-dotgothic: "DotGothic16", "DungGeunMo", monospace;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-width: 1512px;
+  zoom: var(--z);
+  color: #fff;
+  font-family: var(--ff-sans);
+  background: var(--blue-deep);
+  overflow-x: hidden;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+  font-weight: inherit;
+}
+
+img {
+  display: block;
+  max-width: none;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  border: 0;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+}
+
+.pixelated {
+  image-rendering: pixelated;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+:where(a, button, [tabindex]):focus-visible {
+  outline: 2px solid var(--mint);
+  outline-offset: 3px;
+}
+
+/* ===== Page gradient ===== */
+.page-bg {
+  background-image: linear-gradient(168.91deg, var(--blue-deep) 39.037%, var(--blue-light) 99.247%);
+}
+
+/* ===== Shared type ===== */
+.eyebrow {
+  font-family: var(--ff-sans);
+  font-weight: 700;
+  font-size: 19px;
+  line-height: 1.5;
+  color: #fff;
+}
+
+.heading-xl {
+  font-family: var(--ff-pixel-bold);
+  font-size: 40px;
+  line-height: 1.5;
+  letter-spacing: 1px;
+  color: #fff;
+}
+
+.body-lg {
+  font-family: var(--ff-sans);
+  font-size: 19px;
+  line-height: 1.5;
+  color: #fff;
+}
+
+/* ===== Header ===== */
+.site-header {
+  position: fixed;
+  z-index: 50;
+  top: 0;
+  left: 0;
+  width: 1512px;
+  height: 140px;
+  pointer-events: none;
+}
+
+.site-header__bar {
+  position: relative;
+  height: 86px;
+  pointer-events: auto;
+}
+
+.site-header__bar > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.site-header__inner {
+  position: absolute;
+  top: 25px;
+  left: 66px;
+  right: 50px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.site-logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 162px;
+  height: 36px;
+  padding: 10px;
+}
+
+.site-logo span {
+  display: block;
+  width: 142px;
+  height: 30.62px;
+  flex: none;
+  background: #fff;
+  -webkit-mask: url("../img/logo.png") no-repeat 0 0 / 142px 30.62px;
+  mask: url("../img/logo.png") no-repeat 0 0 / 142px 30.62px;
+  transition: transform 0.2s ease;
+}
+
+.site-logo:hover span {
+  transform: translateY(-2px);
+}
+
+.site-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 641px;
+}
+
+.site-nav a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 159px;
+  padding: 5px 20px;
+  border-bottom: 1px solid transparent;
+  font-family: var(--ff-pixel-bold);
+  font-size: 17px;
+  line-height: 1.5;
+  white-space: nowrap;
+  color: var(--nav-dim);
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.site-nav a:first-child {
+  min-width: 0;
+}
+
+.site-nav a:hover {
+  color: #fff;
+}
+
+.site-nav a[aria-current="page"] {
+  color: #fff;
+  border-bottom-color: #fff;
+}
+
+.site-header__union {
+  display: block;
+  width: 1512px;
+  height: 54px;
+}
+
+/* ===== Scroll reveal ===== */
+.reveal {
+  opacity: 0;
+  transform: translateY(40px);
+  transition: opacity 0.9s cubic-bezier(0.2, 0.7, 0.2, 1), transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition-delay: var(--delay, 0s);
+}
+
+.reveal.is-in {
+  opacity: 1;
+  transform: none;
+}
+
+/* ===== Mint button (다마고치 찾기 / 다음 문제로) ===== */
+.btn-mint {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  padding: 16px 20px;
+  border-radius: 10px;
+  background: var(--mint);
+  color: #000;
+  font-family: var(--ff-pixel);
+  font-size: 19px;
+  line-height: 1.5;
+  white-space: nowrap;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+}
+
+.btn-mint img {
+  width: 24px;
+  height: 24px;
+  transition: transform 0.2s ease;
+}
+
+.btn-mint:hover {
+  background: #c4eded;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 0 rgba(0, 0, 0, 0.18);
+}
+
+.btn-mint:hover img {
+  transform: translateX(4px);
+}
+
+.btn-mint:active {
+  transform: translateY(1px);
+  box-shadow: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .reveal {
+    opacity: 1;
+    transform: none;
+  }
+}
