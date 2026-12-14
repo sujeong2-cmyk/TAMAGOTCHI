@@ -804,29 +804,6 @@
   .evo-timeline {
     width: 100%;
     height: 62px;
-    /* no dark fade here: Safari takes its bottom bar colour from this strip */
-    background: none;
-  }
-
-  .evo-timeline__item button {
-    text-shadow: 0 0 3px rgba(0, 0, 80, 0.6), 0 0 1px rgba(0, 0, 80, 0.8);
-  }
-
-  /* 다마고치의 진화: the area under the page / Safari's bottom bar is the cloud colour */
-  html.evo-page {
-    background-color: #dee7fb;
-  }
-
-  html.evo-page body::after {
-    content: "";
-    position: fixed;
-    z-index: -1;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    height: 2px;
-    background-color: #dee7fb;
-    pointer-events: none;
   }
 
   .evo-timeline__track,
