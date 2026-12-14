@@ -1,5 +1,11 @@
-/* ===== Mobile layout (iPhone, ≤ 767px). Desktop design is untouched above this width. ===== */
-@media (max-width: 767px) {
+/* ===== Mobile layout (phones ≤ 767px, and portrait tablets up to 1024px). Desktop design is untouched above this width. ===== */
+@media (max-width: 767px), (max-width: 1024px) and (orientation: portrait) {
+  /* Korean lines break between words, never inside one */
+  body {
+    word-break: keep-all;
+    overflow-wrap: break-word;
+  }
+
   br.m-only {
     display: inline;
   }
@@ -10,14 +16,14 @@
 
   /* safe area (Dynamic Island): the header grows into it whenever the browser lets the page draw there */
   :root {
-    --m-sat: env(safe-area-inset-top, 0px);
+    --m-sat: calc(env(safe-area-inset-top, 0px) / var(--z));
     --m-bar: calc(48px + var(--m-sat));          /* blue bar: status area + 48px row */
     --m-head: calc(var(--m-bar) + 14.357px);     /* + pixel edge (15.357, 1px overlap) */
   }
 
   body {
     min-width: 0;
-    zoom: 1;
+    zoom: var(--z); /* 1 on an iPhone 15 Pro */
     background: transparent;
   }
 
@@ -34,7 +40,7 @@
     left: 0;
     right: 0;
     top: 0;
-    height: 100lvh; /* also fills the space Safari frees when its bars shrink */
+    height: calc(100lvh / var(--z)); /* also fills the space Safari frees when its bars shrink */
     background-image: linear-gradient(168.91deg, var(--blue-deep) 39.037%, var(--blue-light) 99.247%);
     pointer-events: none;
   }
@@ -215,7 +221,7 @@
   /* ---- 모바일홈 (726:458204, 393 × 852) ---- */
   .home {
     width: 100%;
-    height: 100lvh;
+    height: calc(100lvh / var(--z));
     min-height: 700px;
   }
 
@@ -229,9 +235,13 @@
     object-fit: cover;
   }
 
+  /* same look as 모바일용Header: its gradient image, no outline */
   .status-bar {
+    position: fixed;
     width: 100%;
     height: var(--m-bar);
+    border: 0;
+    background: #4a72cb url("../img/m-header-bg.png") 0 0 / 100% 100% no-repeat;
   }
 
   /* 홈: the Dynamic Island / notch strip is the status-bar blue, and the bottom (behind
@@ -248,7 +258,7 @@
     right: 0;
     top: -200px;
     height: calc(var(--m-bar) + 200px);
-    background-color: #5379ce;
+    background-color: #4a72cb; /* top colour of the header gradient */
     pointer-events: none;
   }
 
@@ -265,10 +275,10 @@
   }
 
   @keyframes status-marquee-m {
-    0% { transform: translateX(calc(50vw - 12px)); }
+    0% { transform: translateX(calc(50vw / var(--z) - 12px)); }
     48.38% { transform: translateX(-24px); }
-    48.39% { transform: translateX(100vw); }
-    100% { transform: translateX(calc(50vw - 12px)); }
+    48.39% { transform: translateX(calc(100vw / var(--z))); }
+    100% { transform: translateX(calc(50vw / var(--z) - 12px)); }
   }
 
   .home__content {
@@ -454,7 +464,7 @@
   /* 디바이스: no cursor on phones → scrolling walks the magnifier over each part */
   .guide > section.guide-device {
     display: block;
-    height: 560svh;
+    height: calc(560svh / var(--z));
     padding: 0;
   }
 
@@ -466,7 +476,7 @@
     overflow: hidden;
     position: sticky;
     top: 0;
-    height: 100svh;
+    height: calc(100svh / var(--z));
     padding: calc(var(--m-head) + 30px) 20px 0;
   }
 
@@ -484,8 +494,8 @@
     justify-content: center;
     align-items: center;
     align-self: center;
-    width: 100vw;
-    height: min(400px, calc(100svh - var(--m-head) - 300px));
+    width: calc(100vw / var(--z));
+    height: min(400px, calc(100svh / var(--z) - var(--m-head) - 300px));
     overflow: hidden;
     -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 36px, #000 calc(100% - 36px), transparent 100%);
     mask-image: linear-gradient(to bottom, transparent 0, #000 36px, #000 calc(100% - 36px), transparent 100%);
@@ -631,7 +641,7 @@
   /* ---- 나와 맞는 다마고치 ---- */
   .quiz {
     width: 100%;
-    height: 100svh;
+    height: calc(100svh / var(--z));
     min-height: 680px;
   }
 
@@ -727,7 +737,7 @@
 
   .evo-stage {
     top: var(--m-head);
-    height: calc(100lvh - var(--m-head)); /* fills the screen even with Safari's bars shrunk */
+    height: calc(100lvh / var(--z) - var(--m-head)); /* fills the screen even with Safari's bars shrunk */
   }
 
   .evo {

@@ -91,7 +91,7 @@
 
   function z() { return window.__designScale || 1; }
   function VW() { return stage.offsetWidth || MAP_W; }             // stage width in layout px (1512 on desktop)
-  function BASE() { return Math.min(1, VW() / MAP_W); }            // map fits the width
+  function BASE() { return VW() / MAP_W; }                         // map fills the width (1 at 1512)
   function ZOOM_AT() { return VW() >= 1000 ? ZOOM : Math.max(BASE() * ZOOM, (VW() * 0.55) / 200); }
   // height of the fixed stage (full screen on desktop, screen minus the header on mobile)
   function VH() { return (stage && stage.offsetHeight) || window.innerHeight / z(); }
@@ -339,7 +339,7 @@
   requestAnimationFrame(render);
 
   topBtn.addEventListener("click", function () {
-    if (!window.matchMedia("(max-width: 767px)").matches) { smoothTo(0); return; }
+    if (!window.matchMedia("(max-width: 767px), (max-width: 1024px) and (orientation: portrait)").matches) { smoothTo(0); return; }
     // phones: jump straight to the top (no smooth scroll, no snap, momentum stopped)
     var html = document.documentElement;
     html.style.scrollSnapType = "none";

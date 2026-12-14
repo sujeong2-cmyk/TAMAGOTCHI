@@ -15,6 +15,7 @@
 }
 
 :root {
+  --side: 0px;
   --z: 1; /* design-to-screen scale, set by common.js (design width 1512px) */
   --blue-deep: #000084;
   --blue-light: #6399e3;
@@ -289,4 +290,71 @@ button {
 /* line breaks / spaces for one layout only */
 .m-only {
   display: none;
+}
+
+/* ===== Wide / short desktop windows =====
+   The layout is scaled to fit the window (common.js). When the window is wider than the
+   1512 × 780 design, --side is the empty margin on each side: the 1512 content stays
+   centred and backgrounds stretch to the edges. On a 1512-wide window --side is 0. */
+@media (min-width: 1025px), (min-width: 768px) and (orientation: landscape) {
+  html body .site-header {
+    width: calc(1512px + 2 * var(--side));
+  }
+
+  html body .site-header__inner {
+    left: calc(66px + var(--side));
+    right: calc(50px + var(--side));
+  }
+
+  html body .site-header__union {
+    margin-left: var(--side);
+  }
+
+  html body .home,
+  html body .about,
+  html body .guide,
+  html body .quiz,
+  html body .evo {
+    width: calc(1512px + 2 * var(--side));
+  }
+
+  /* on short windows the sky stays put around the centred content; 860 and taller: unchanged */
+  html body .home__bg {
+    top: max(calc(100% - 982px), calc(50% - 552px));
+    bottom: auto;
+    width: 100%;
+    height: 982px;
+    object-position: center bottom;
+  }
+
+  html body .status-bar,
+  html body .home__content,
+  html body .evo-stage {
+    width: 100%;
+  }
+
+  html body .about > section,
+  html body .guide > section {
+    margin-inline: auto;
+  }
+
+  /* quiz screens tighten up on windows shorter than 860 (unchanged at 860 and taller) */
+  html body .screen {
+    padding-top: clamp(100px, calc(100vh / var(--z) - 720px), 140px);
+    gap: clamp(30px, calc((100vh / var(--z) - 760px) / 2), 50px);
+  }
+
+  html body .choices {
+    gap: clamp(20px, calc((100vh / var(--z) - 692px) / 4), 42px);
+  }
+
+  html body .evo-timeline {
+    width: 100%;
+  }
+
+  html body .evo-timeline__track,
+  html body .evo-timeline__list {
+    left: calc(210px + var(--side));
+    right: calc(210px + var(--side));
+  }
 }

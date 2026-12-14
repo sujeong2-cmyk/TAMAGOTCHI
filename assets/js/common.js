@@ -3,13 +3,25 @@
   "use strict";
 
   var DESIGN_WIDTH = 1512;
-  var MOBILE_MAX = 767; // below this the mobile layout (mobile.css) is used at 1:1
+  var DESIGN_MIN_HEIGHT = 780;
+  var MOBILE_WIDTH = 393, MOBILE_HEIGHT = 852; // shorter windows scale by height instead, so nothing is cut off
+  // phones and portrait tablets use the mobile layout (mobile.css) at 1:1 — keep in step with mobile.css
+  var MOBILE_MQ = window.matchMedia("(max-width: 767px), (max-width: 1024px) and (orientation: portrait)");
   var root = document.documentElement;
 
   function updateScale() {
     var w = root.clientWidth || window.innerWidth;
-    var z = w <= MOBILE_MAX ? 1 : w / DESIGN_WIDTH;
+    var h = window.innerHeight || root.clientHeight;
+    var mobile = MOBILE_MQ.matches;
+    // mobile is drawn at iPhone 15 Pro size (393 × 852): other phones scale from its width,
+    // tablets also fit its height. Desktop scales from 1512 wide (or 780 high on short windows).
+    var z = !mobile ? Math.min(w / DESIGN_WIDTH, h / DESIGN_MIN_HEIGHT)
+      : w <= 767 ? w / MOBILE_WIDTH
+      : Math.min(w / MOBILE_WIDTH, h / MOBILE_HEIGHT);
+    // when scaled by height the 1512 layout is narrower than the window: centre it, backgrounds run to the edges
+    var side = mobile ? 0 : Math.max(0, (w / z - DESIGN_WIDTH) / 2);
     root.style.setProperty("--z", String(z));
+    root.style.setProperty("--side", side.toFixed(2) + "px");
     window.__designScale = z;
   }
   updateScale();

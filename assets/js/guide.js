@@ -68,7 +68,7 @@
     /* phones (no cursor): scrolling zooms the device into each part in turn, the view gliding from one to the next */
     var section = document.querySelector("[data-device-section]");
     var view = document.querySelector("[data-device-view]");
-    var mq = window.matchMedia("(max-width: 767px)");
+    var mq = window.matchMedia("(max-width: 767px), (max-width: 1024px) and (orientation: portrait)");
     var spots = Array.prototype.slice.call(device.querySelectorAll(".device__hotspot"));
     var partSteps = document.createElement("div");
     partSteps.className = "part-steps";
@@ -102,7 +102,7 @@
         mobileOn = true;
       }
       var r = section.getBoundingClientRect();
-      var span = section.offsetHeight - window.innerHeight;
+      var span = r.height - window.innerHeight;   // both in screen px (the page may be zoomed)
       var p = Math.min(1, Math.max(0, -r.top / Math.max(1, span)));
       var n = spots.length;
       var c = { x: device.offsetWidth / 2, y: device.offsetHeight / 2 };
@@ -158,7 +158,7 @@
     // leave the old line painted on top of the new one
     cap.innerHTML = CAPTIONS.map(function (t) { return '<span class="input-steps__cap">' + t + "</span>"; }).join("");
     var caps = cap.querySelectorAll(".input-steps__cap");
-    var mqCap = window.matchMedia("(max-width: 767px)");
+    var mqCap = window.matchMedia("(max-width: 767px), (max-width: 1024px) and (orientation: portrait)");
 
     var go = function (to) {
       if (to < 0 || to >= imgs.length) return;

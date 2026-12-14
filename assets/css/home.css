@@ -51,10 +51,10 @@
 
 /* Marquee: right → left, starts in the centre like the design */
 @keyframes status-marquee {
-  0% { transform: translateX(714.5px); }
+  0% { transform: translateX(calc(714.5px + var(--side))); }
   48.38% { transform: translateX(-33px); }
-  48.39% { transform: translateX(1512px); }
-  100% { transform: translateX(714.5px); }
+  48.39% { transform: translateX(calc(1512px + 2 * var(--side))); }
+  100% { transform: translateX(calc(714.5px + var(--side))); }
 }
 
 @keyframes char-hop {
