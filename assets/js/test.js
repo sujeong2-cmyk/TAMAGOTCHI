@@ -3,7 +3,7 @@
   "use strict";
 
   /* 점수 규칙: 각 선택지에 연결된 캐릭터에게 1점.
-     네 문항 합산 후 최고점 캐릭터가 결과, 동점이면 PRIORITY 순서로 앞선 캐릭터. */
+     네 문항 합산 후 최고점 캐릭터가 결과. 동점이면 동점인 캐릭터 중 무작위로 하나. */
   var PRIORITY = ["뇨로치", "타라코치", "마메치", "긴지로치", "마스쿠치", "구치파치"];
 
   var QUESTIONS = [
@@ -166,10 +166,10 @@
     answers.forEach(function (k, i) {
       score[QUESTIONS[i].options[k].char] += 1;
     });
-    var winner = PRIORITY[0];
-    PRIORITY.forEach(function (name) {
-      if (score[name] > score[winner]) winner = name; // strict > keeps the earlier one on ties
-    });
+    var best = Math.max.apply(null, PRIORITY.map(function (n) { return score[n]; }));
+    var tied = PRIORITY.filter(function (n) { return score[n] === best; });
+    // 동점이면 동점인 캐릭터 중 하나를 무작위로 (항상 뇨로치로 몰리지 않도록)
+    var winner = tied[Math.floor(Math.random() * tied.length)];
     return CHARACTERS.filter(function (c) { return c.name === winner; })[0];
   }
 
