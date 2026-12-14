@@ -1,5 +1,12 @@
 /* ===== Mobile layout (iPhone, ≤ 767px). Desktop design is untouched above this width. ===== */
 @media (max-width: 767px) {
+  /* safe area (Dynamic Island): the header grows into it whenever the browser lets the page draw there */
+  :root {
+    --m-sat: env(safe-area-inset-top, 0px);
+    --m-bar: calc(48px + var(--m-sat));          /* blue bar: status area + 48px row */
+    --m-head: calc(var(--m-bar) + 14.357px);     /* + pixel edge (15.357, 1px overlap) */
+  }
+
   body {
     min-width: 0;
     zoom: 1;
@@ -42,17 +49,18 @@
     left: 0;
     right: 0;
     display: block;
-    height: 121.357px;
+    height: var(--m-head);
     pointer-events: none;
   }
 
+  /* same gradient as the Figma header image, stretched over the status area too */
   .m-header__bg {
     position: absolute;
     left: 0;
     top: 0;
     width: 100%;
-    height: 107px;
-    object-fit: cover;
+    height: var(--m-bar);
+    object-fit: fill;
     pointer-events: auto;
   }
 
@@ -60,7 +68,7 @@
     position: absolute;
     left: 0;
     right: 0;
-    top: 59px;
+    top: var(--m-sat);
     height: 48px;
     display: flex;
     align-items: center;
@@ -111,7 +119,7 @@
   .m-header__union {
     position: absolute;
     left: 0;
-    top: 106px;
+    top: calc(var(--m-bar) - 1px);
     width: 100%;
     height: 15.357px;
   }
@@ -124,7 +132,7 @@
     display: flex;
     flex-direction: column;
     align-items: stretch;
-    padding: 121px 20px 0;
+    padding: var(--m-head) 20px 0;
     background-image: linear-gradient(146.81deg, var(--blue-deep) 39.037%, var(--blue-light) 99.247%);
     visibility: hidden;
     opacity: 0;
@@ -176,11 +184,11 @@
 
   .status-bar {
     width: 100%;
-    height: 107px;
+    height: var(--m-bar);
   }
 
   .status-bar__runner {
-    top: 71px;
+    top: calc(var(--m-sat) + 12px);
     width: 24px;
     height: 24px;
     animation-name: status-marquee-m;
@@ -199,7 +207,7 @@
   }
 
   .home__content {
-    top: 107px;
+    top: var(--m-bar);
     width: 100%;
     gap: 0;
     padding: 0;
@@ -247,7 +255,7 @@
   .about > section {
     min-height: 0;
     height: auto;
-    padding: 150px 20px 64px;
+    padding: calc(var(--m-head) + 30px) 20px 64px;
   }
 
   .about-intro {
@@ -371,7 +379,7 @@
   .guide > section {
     min-height: 0;
     height: auto;
-    padding: 150px 20px 64px;
+    padding: calc(var(--m-head) + 30px) 20px 64px;
   }
 
   .guide-device__head {
@@ -463,7 +471,7 @@
 
   .screen {
     gap: 26px;
-    padding: 141px 20px 40px;
+    padding: calc(var(--m-head) + 20px) 20px 40px;
   }
 
   .screen__head {
@@ -547,12 +555,12 @@
   }
 
   .evo-stage {
-    top: 121px;
-    height: calc(100svh - 121px);
+    top: var(--m-head);
+    height: calc(100svh - var(--m-head));
   }
 
   .evo {
-    padding-top: 121px;
+    padding-top: var(--m-head);
   }
 
   .evo-detail {
