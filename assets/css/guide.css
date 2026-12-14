@@ -358,10 +358,19 @@
 
 .tama-card__back {
   flex-direction: column;
-  justify-content: space-between;
+  justify-content: center;
   padding: 30px;
   transform: rotateY(180deg) translateZ(1px);
   text-align: center;
+}
+
+.tama-card__back__content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  width: 245px;
+  height: 279px;
 }
 
 .tama-card__back h3 {
@@ -377,7 +386,7 @@
 .tama-card__back p {
   width: 100%;
   font-family: var(--ff-sans);
-  font-size: 22px;
+  font-size: 20px;
   line-height: 1.6;
   word-break: keep-all;
 }
@@ -401,4 +410,13 @@
 .tama-card:hover .tama-card__front,
 .tama-card:focus-visible .tama-card__front {
   visibility: hidden;
+}
+
+.hint-touch {
+  display: none;
+}
+
+@media (hover: none) {
+  .hint-mouse { display: none; }
+  .hint-touch { display: inline; }
 }

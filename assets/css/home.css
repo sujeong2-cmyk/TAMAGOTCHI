@@ -110,13 +110,6 @@
   width: 153.914px;
   height: 180.299px;
   flex: none;
-  animation: egg-in 0.7s cubic-bezier(0.3, 1.4, 0.5, 1) both;
-  animation-delay: calc(0.35s + var(--i) * 0.1s);
-}
-
-@keyframes egg-in {
-  from { opacity: 0; transform: translateY(30px) scale(0.85); }
-  to { opacity: 1; transform: none; }
 }
 
 .egg-btn__egg,

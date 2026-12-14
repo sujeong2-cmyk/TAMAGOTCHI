@@ -49,9 +49,14 @@
   var snaps = document.querySelector("[data-snaps]");
   var tlList = document.querySelector("[data-timeline-list]");
   var tlFill = document.querySelector("[data-timeline-fill]");
+  var runner = document.querySelector("[data-runner]");
+  var topBtn = document.querySelector("[data-top]");
   if (!evo || !camera || !detail) return;
 
   function z() { return window.__designScale || 1; }
+  function VW() { return stage.offsetWidth || MAP_W; }             // stage width in layout px (1512 on desktop)
+  function BASE() { return Math.min(1, VW() / MAP_W); }            // map fits the width
+  function ZOOM_AT() { return VW() >= 1000 ? ZOOM : Math.max(BASE() * ZOOM, (VW() * 0.55) / 200); }
   function VH() { return window.innerHeight / z(); }
   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
   function lerp(a, b, t) { return a + (b - a) * t; }
@@ -68,9 +73,7 @@
     li.style.setProperty("--h", it.h + "px");
     li.innerHTML =
       '<button type="button" class="evo-device__btn" aria-label="' + it.year + " " + it.name + ' 보기">' +
-      '<img src="assets/img/evo-' + (i + 1) + '.png" alt="" /></button>' +
-      '<div class="evo-label" aria-hidden="true"><span class="evo-label__chip">' + (it.chip || it.name) +
-      '</span><span class="evo-label__year">' + it.year + "</span></div>";
+      '<img src="assets/img/evo-' + (i + 1) + '.png" alt="" /></button>';
     li.querySelector("button").addEventListener("click", function () { jumpTo(i); });
     list.appendChild(li);
     return li;
@@ -99,7 +102,7 @@
     // camera focus while travelling from device i-1 to device i, following the line
     var to = centers[i];
     if (i === 0) {
-      var start = { x: MAP_W / 2, y: VH() / 2 };
+      var start = { x: MAP_W / 2, y: VH() / (2 * BASE()) };
       var e = easeInOut(a);
       return { x: lerp(start.x, to.x, e), y: lerp(start.y, to.y, e) };
     }
@@ -176,37 +179,39 @@
     if (before === null || before === now) {
       strip.innerHTML = "<span>" + now + "</span>";
       if (before === null) {
-        strip.animate([{ transform: "translateY(255px)" }, { transform: "translateY(0)" }],
+        strip.animate([{ transform: "translateY(" + (rollEl.offsetHeight || 255) + "px)" }, { transform: "translateY(0)" }],
           { duration: 650, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)" });
       }
       return;
     }
     // only the previous two digits scroll away and the new ones follow (forward = upward)
     var forward = i > prev;
+    var rh = rollEl.offsetHeight || 255;
     strip.innerHTML = forward
       ? "<span>" + before + "</span><span>" + now + "</span>"
       : "<span>" + now + "</span><span>" + before + "</span>";
     strip.animate(
       forward
-        ? [{ transform: "translateY(0)" }, { transform: "translateY(-255px)" }]
-        : [{ transform: "translateY(-255px)" }, { transform: "translateY(0)" }],
+        ? [{ transform: "translateY(0)" }, { transform: "translateY(" + -rh + "px)" }]
+        : [{ transform: "translateY(" + -rh + "px)" }, { transform: "translateY(0)" }],
       { duration: 650, delay: 120, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)", fill: "both" }
     );
   }
 
   /* ---------- per-frame render from scroll position ---------- */
   var lastKey = "";
+  var lastRk = 0;
 
   function render() {
-    var vh = VH();
+    var vh = VH(), vw = VW(), base = BASE(), zoomAt = ZOOM_AT();
     var u = (window.scrollY / z()) / vh;   // screens scrolled
-    var i, t, focus, scale = 1, show = 0, morphK = 0, current = -1, fill = 0;
+    var i, t, seg = -1, focus, scale = base, show = 0, morphK = 0, current = -1, fill = 0;
 
     if (u < INTRO) {
       i = -1;
-      focus = { x: MAP_W / 2, y: vh / 2 };
+      focus = { x: MAP_W / 2, y: vh / (2 * base) };
     } else {
-      var seg = (u - INTRO) / SEG;
+      seg = (u - INTRO) / SEG;
       i = Math.min(N - 1, Math.floor(seg));
       t = seg - i;
       if (seg >= N) t = 1 + (seg - N); // outro
@@ -214,7 +219,7 @@
       var m = smooth((t - A_END) / (M_END - A_END));
       var e = smooth((t - H_END) / (1 - H_END));
       focus = t < A_END ? onPath(i, a) : centers[i];
-      scale = t < A_END ? lerp(1, ZOOM, smooth((a - 0.5) / 0.5)) : lerp(ZOOM, 1, e);
+      scale = t < A_END ? lerp(base, zoomAt, smooth((a - 0.5) / 0.5)) : lerp(zoomAt, base, e);
       show = m * (1 - e);
       morphK = show;
       current = a > 0.5 ? i : i - 1;
@@ -223,11 +228,24 @@
       if (seg >= N) { show = 0; morphK = 0; }
     }
 
+    // the walking character: where it stands on the line
+    var rk;
+    if (i < 0) rk = 0;
+    else if (seg >= N) rk = lerp(stops[N - 1], SAMPLES, clamp((seg - N) / (OUTRO / SEG), 0, 1));
+    else if (t < A_END && i > 0) rk = lerp(stops[i - 1], stops[i], easeInOut(clamp(t / A_END, 0, 1)));
+    else rk = stops[i];
+    var rp = pts[clamp(Math.round(rk), 0, SAMPLES)];
+    var rn = pts[clamp(Math.round(rk) + 4, 0, SAMPLES)];
+    var facing = rn.x < rp.x - 0.5 ? -1 : 1;
+    runner.style.transform = "translate(" + (rp.x - 16.5).toFixed(1) + "px," + (rp.y - 31).toFixed(1) + "px) scaleX(" + facing + ")";
+    runner.classList.toggle("is-walking", Math.abs(rk - lastRk) > 0.05);
+    lastRk = rk;
+
     // camera, kept inside the map
-    var halfW = MAP_W / (2 * scale), halfH = vh / (2 * scale);
-    var fx = clamp(focus.x, halfW, MAP_W - halfW);
+    var halfW = vw / (2 * scale), halfH = vh / (2 * scale);
+    var fx = halfW * 2 >= MAP_W ? MAP_W / 2 : clamp(focus.x, halfW, MAP_W - halfW);
     var fy = clamp(focus.y, halfH, MAP_H - halfH);
-    var tx = MAP_W / 2 - fx * scale, ty = vh / 2 - fy * scale;
+    var tx = vw / 2 - fx * scale, ty = vh / 2 - fy * scale;
     camera.style.transform = "translate(" + tx.toFixed(2) + "px," + ty.toFixed(2) + "px) scale(" + scale.toFixed(4) + ")";
 
     // detail page
@@ -259,8 +277,6 @@
     if (key !== lastKey) {
       lastKey = key;
       nodes.forEach(function (n, j) {
-        n.classList.toggle("is-ahead", j > Math.max(current, 0));
-        n.classList.toggle("is-current", j === current && show < 0.5 && !(morphK > 0.001 && j === i));
         n.classList.toggle("is-morphing", morphK > 0.001 && j === i);
       });
       var seenUpTo = i < 0 ? -1 : (t >= M_END ? i : i - 1);
@@ -275,10 +291,13 @@
     }
     tlFill.style.setProperty("--p", fill.toFixed(4));
     hint.classList.toggle("is-hidden", u > 0.15);
+    topBtn.classList.toggle("is-shown", seg >= N - 1 + H_END + 0.05);
 
     requestAnimationFrame(render);
   }
   requestAnimationFrame(render);
+
+  topBtn.addEventListener("click", function () { window.scrollTo({ top: 0, behavior: "smooth" }); });
 
   // keyboard: arrows move between devices
   document.addEventListener("keydown", function (e) {

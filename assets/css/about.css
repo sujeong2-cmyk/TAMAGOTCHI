@@ -71,9 +71,9 @@
 .name-card__word .ch {
   display: inline-block;
   opacity: 0;
-  transform: translateY(60px) scale(0.6);
-  transition: opacity 0.5s steps(3), transform 0.6s cubic-bezier(0.3, 1.5, 0.5, 1), color 0.3s ease;
-  transition-delay: calc(var(--n) * 0.09s);
+  transform: translateY(40px);
+  transition: opacity 0.5s ease, transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+  transition-delay: calc(var(--n) * 0.6s);
 }
 
 .name-card.is-in .name-card__word .ch {
@@ -90,26 +90,11 @@
   text-align: center;
   color: #fff;
   opacity: 0;
-  transition: opacity 0.6s ease 0.7s, color 0.3s ease;
+  transition: opacity 0.6s ease 1.6s;
 }
 
 .name-card.is-in .name-card__meaning {
   opacity: 1;
-}
-
-/* hover: no background panel, just a little hop on the letters */
-.name-card:hover .ch,
-.name-card:focus-visible .ch {
-  transition-delay: 0s;
-}
-
-.name-card:hover .ch {
-  animation: char-bounce 0.6s ease;
-  animation-delay: calc(var(--n) * 0.05s);
-}
-
-@keyframes char-bounce {
-  40% { transform: translateY(-18px); }
 }
 
 /* ---- 3. 개발자 ---- */

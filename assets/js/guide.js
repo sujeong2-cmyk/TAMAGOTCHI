@@ -106,7 +106,7 @@
   /* ---------- 3. 다마고치 시스템 카드 흐름 ---------- */
   var CARDS = [
     { title: "수면", x: 0, y: 108, img: "78e84d431d90b57a.png", w: 214, h: 232.679,
-      text: "잠든 다마고치가 편히 쉴 수 있도록 불을 꺼준다. 잠자는 시간을 놓치거나 불을 켠 채 두지 않도록 생활 리듬을 살핀다." },
+      text: "잠든 다마고치가 편히 쉴 수 있도록 불을 꺼준다. 잠자는 시간을 놓치거나 불을 켜둔 채 두지 않도록 생활 리듬을 살핀다." },
     { title: "치료하기", x: 358, y: 49, img: "e150020f9f683e7f.png", w: 128.672, h: 240,
       text: "다마고치가 아프다는 표시를 보이면 치료 메뉴를 이용한다. 상태창에서 건강 상태를 확인하고, 아픈 신호를 오래 방치하지 않도록 살핀다." },
     { title: "상태창", x: 716, y: 175, img: "1e0a667117059517.png", w: 238, h: 238 * 389 / 550,
@@ -141,7 +141,7 @@
           '<div class="tama-card__inner">' +
           '<div class="tama-card__face tama-card__front" aria-hidden="true">' +
           '<img src="assets/img/' + c.img + '" alt="" style="width:' + c.w + "px;height:" + c.h + 'px" /></div>' +
-          '<div class="tama-card__face tama-card__back"><h3>' + c.title + "</h3><p>" + c.text + "</p></div>" +
+          '<div class="tama-card__face tama-card__back"><div class="tama-card__back__content"><h3>' + c.title + "</h3><p>" + c.text + "</p></div></div>" +
           "</div>";
         group.appendChild(card);
       });

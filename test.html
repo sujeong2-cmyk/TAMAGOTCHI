@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
   <link rel="stylesheet" href="assets/css/common.css" />
   <link rel="stylesheet" href="assets/css/test.css" />
+  <link rel="stylesheet" href="assets/css/mobile.css" />
 </head>
 <body data-page="test">
   <div data-site-header></div>
@@ -26,6 +27,10 @@
 
     <!-- 문항 1~4 (rendered by test.js) -->
     <section class="screen screen--question" data-screen="question" aria-live="polite">
+      <div class="quiz-progress" role="progressbar" aria-valuemin="1" aria-valuemax="4" aria-valuenow="1" data-progress>
+        <ol class="quiz-progress__steps"><li></li><li></li><li></li><li></li></ol>
+        <span class="quiz-progress__label" data-progress-label>1 / 4</span>
+      </div>
       <div class="screen__head">
         <p class="eyebrow" data-q-num>1</p>
         <h2 class="heading-xl" data-q-title></h2>

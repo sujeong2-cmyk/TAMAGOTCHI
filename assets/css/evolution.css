@@ -117,61 +117,57 @@ html.evo-page {
   transform: translateY(-6px) scale(1.04);
 }
 
-/* not reached yet: a little faded so the eye follows the order */
-.evo-device.is-ahead .evo-device__btn {
-  opacity: 0.55;
-}
-
-.evo-device.is-current .evo-device__btn img {
-  animation: device-wiggle 0.5s steps(2, jump-none) infinite;
-}
-
 /* hidden while its image is travelling into the detail page */
 .evo-device.is-morphing .evo-device__btn {
   visibility: hidden;
 }
 
-@keyframes device-wiggle {
-  0% { transform: rotate(-3deg); }
-  100% { transform: rotate(3deg); }
-}
-
-/* label above the device in focus (Frame 2147225289 style) */
-.evo-label {
+/* the pixel character from the home status bar walks along the line */
+.evo-runner {
   position: absolute;
-  left: 50%;
-  bottom: calc(100% + 15px);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  transform: translate(-50%, 8px);
-  opacity: 0;
-  transition: opacity 0.3s ease, transform 0.4s ease;
+  left: 0;
+  top: 0;
+  width: 33px;
+  height: 33px;
   pointer-events: none;
+  will-change: transform;
 }
 
-.evo-device.is-current .evo-label,
-.evo-device:hover .evo-label {
+.evo-runner svg {
+  display: block;
+  width: 33px;
+  height: 33px;
+}
+
+.evo-runner.is-walking svg {
+  animation: runner-hop 0.5s steps(2, jump-none) infinite;
+}
+
+@keyframes runner-hop {
+  0% { transform: translateY(0); }
+  100% { transform: translateY(-3px); }
+}
+
+/* back to the top, after the last device */
+.evo-top {
+  position: fixed;
+  z-index: 46;
+  left: 50%;
+  bottom: 104px;
+  translate: -50% 0;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.3s ease, visibility 0s linear 0.3s;
+}
+
+.evo-top.is-shown {
   opacity: 1;
-  transform: translate(-50%, 0);
+  visibility: visible;
+  transition: opacity 0.3s ease, visibility 0s;
 }
 
-.evo-label__chip {
-  padding: 6.072px;
-  border-radius: 8.922px;
-  background: rgba(5, 170, 170, 0.4);
-  font-family: var(--ff-pixel);
-  font-size: 12.145px;
-  line-height: normal;
-  white-space: nowrap;
-  color: #fff;
-}
-
-.evo-label__year {
-  font-family: var(--ff-pixel);
-  font-size: 44.162px;
-  line-height: normal;
-  color: var(--mint);
+.evo-top img {
+  transform: rotate(-90deg);
 }
 
 /* ===== Detail (다마고치의 진화 상세페이지) ===== */
@@ -298,17 +294,11 @@ html.evo-page {
   font-family: var(--ff-pixel);
   font-size: 16px;
   white-space: nowrap;
-  animation: hint-bob 1.2s steps(2, jump-none) infinite;
   transition: opacity 0.4s ease;
 }
 
 .evo-hint.is-hidden {
   opacity: 0;
-}
-
-@keyframes hint-bob {
-  0% { translate: 0 0; }
-  100% { translate: 0 -4px; }
 }
 
 /* ===== Timeline (연도표) ===== */
@@ -402,20 +392,9 @@ html.evo-page {
   transform: scale(1.35);
 }
 
-.evo-timeline__item.is-next button {
-  color: rgba(255, 255, 255, 0.9);
-}
 
-.evo-timeline__item.is-next button::after {
-  content: "NEXT";
-  position: absolute;
-  top: 4px;
-  left: 50%;
-  transform: translateX(-50%);
-  font-size: 10px;
-  letter-spacing: 1px;
-  color: var(--mint);
-}
+
+
 
 .evo-timeline__item button:hover {
   color: #fff;

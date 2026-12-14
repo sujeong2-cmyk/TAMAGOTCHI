@@ -98,10 +98,19 @@
   var choicesEl = screens.question.querySelector("[data-choices]");
   var nextBtn = screens.question.querySelector("[data-action=next]");
   var nextLabel = screens.question.querySelector("[data-next-label]");
+  var progress = screens.question.querySelector("[data-progress]");
+  var progressLabel = screens.question.querySelector("[data-progress-label]");
+  var progressSteps = progress.querySelectorAll("li");
 
   function renderQuestion(i) {
     var q = QUESTIONS[i];
     qNum.textContent = String(i + 1);
+    progress.setAttribute("aria-valuenow", String(i + 1));
+    progressLabel.textContent = i + 1 + " / " + QUESTIONS.length;
+    progressSteps.forEach(function (li, n) {
+      li.classList.toggle("is-done", n < i);
+      li.classList.toggle("is-current", n === i);
+    });
     qTitle.textContent = q.title;
     choicesEl.setAttribute("aria-label", q.title);
     choicesEl.innerHTML = "";

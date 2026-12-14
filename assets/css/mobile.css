@@ -1,0 +1,563 @@
+/* ===== Mobile layout (iPhone, ≤ 767px). Desktop design is untouched above this width. ===== */
+@media (max-width: 767px) {
+  body {
+    min-width: 0;
+    zoom: 1;
+  }
+
+  .heading-xl {
+    font-size: 24px;
+    letter-spacing: 0.5px;
+    word-break: keep-all;
+  }
+
+  .eyebrow {
+    font-size: 15px;
+  }
+
+  .body-lg {
+    font-size: 16px;
+  }
+
+  .btn-mint {
+    gap: 16px;
+    padding: 13px 18px;
+    font-size: 16px;
+  }
+
+  .btn-mint img {
+    width: 20px;
+    height: 20px;
+  }
+
+  /* ---- Header: logo + menu button ---- */
+  .site-header {
+    width: 100%;
+    height: auto;
+  }
+
+  .site-header__bar {
+    height: 56px;
+  }
+
+  .site-header__inner {
+    top: 0;
+    left: 16px;
+    right: 8px;
+    height: 56px;
+  }
+
+  .site-logo {
+    width: auto;
+    height: 56px;
+    padding: 0;
+  }
+
+  .site-logo span {
+    width: 112px;
+    height: 24.15px;
+    -webkit-mask-size: 112px 24.15px;
+    mask-size: 112px 24.15px;
+  }
+
+  .site-menu-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    width: 44px;
+    height: 44px;
+  }
+
+  .site-menu-btn span {
+    display: block;
+    width: 22px;
+    height: 3px;
+    background: #fff;
+    transition: transform 0.2s ease, opacity 0.2s ease;
+  }
+
+  .menu-open .site-menu-btn span:nth-child(1) { transform: translateY(8px) rotate(45deg); }
+  .menu-open .site-menu-btn span:nth-child(2) { opacity: 0; }
+  .menu-open .site-menu-btn span:nth-child(3) { transform: translateY(-8px) rotate(-45deg); }
+
+  .site-nav {
+    position: fixed;
+    top: 56px;
+    left: 0;
+    right: 0;
+    width: auto;
+    flex-direction: column;
+    align-items: stretch;
+    padding: 8px 0 12px;
+    background: rgba(12, 22, 130, 0.97);
+    border-bottom: 2px solid #88a3de;
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(-8px);
+    transition: opacity 0.2s ease, transform 0.2s ease, visibility 0s linear 0.2s;
+  }
+
+  .menu-open .site-nav {
+    visibility: visible;
+    opacity: 1;
+    transform: none;
+    transition: opacity 0.2s ease, transform 0.2s ease, visibility 0s;
+  }
+
+  .site-nav a,
+  .site-nav a:first-child {
+    justify-content: flex-start;
+    min-width: 0;
+    padding: 14px 24px;
+    border-bottom: 0;
+    font-size: 18px;
+  }
+
+  .site-nav a[aria-current="page"] {
+    color: var(--mint);
+    border-bottom: 0;
+  }
+
+  .site-header__union {
+    width: 100%;
+    height: 16px;
+  }
+
+  /* ---- Home ---- */
+  .home {
+    width: 100%;
+    height: 100svh;
+    min-height: 560px;
+  }
+
+  .home__bg {
+    width: 100%;
+    height: 100%;
+    object-position: 72% bottom;
+  }
+
+  .status-bar {
+    width: 100%;
+    height: 44px;
+  }
+
+  .status-bar__runner {
+    top: 6px;
+    width: 28px;
+    height: 28px;
+    animation-name: status-marquee-m;
+  }
+
+  .status-bar__runner .pixel-char {
+    width: 28px;
+    height: 28px;
+  }
+
+  @keyframes status-marquee-m {
+    0% { transform: translateX(calc(50vw - 14px)); }
+    48.38% { transform: translateX(-28px); }
+    48.39% { transform: translateX(100vw); }
+    100% { transform: translateX(calc(50vw - 14px)); }
+  }
+
+  .home__content {
+    top: 44px;
+    width: 100%;
+    gap: 36px;
+    padding: 0 20px 60px;
+  }
+
+  .home__title {
+    width: min(320px, 100%);
+    height: auto;
+  }
+
+  .home__title img {
+    height: auto;
+  }
+
+  .egg-nav {
+    flex-wrap: wrap;
+    gap: 20px 28px;
+    max-width: 300px;
+    padding: 0;
+  }
+
+  .egg-btn {
+    width: 122px;
+    height: 143px;
+  }
+
+  .egg-btn__label {
+    font-size: 15px;
+  }
+
+  /* ---- 다마고치 알아보기 ---- */
+  .about,
+  .about > section {
+    width: 100%;
+  }
+
+  .about > section {
+    min-height: 0;
+    height: auto;
+    padding: 104px 20px 64px;
+  }
+
+  .about-intro {
+    gap: 28px;
+  }
+
+  .about-intro__text {
+    width: 100%;
+    text-align: left;
+  }
+
+  .about-name {
+    gap: 24px;
+  }
+
+  .about-name > h2,
+  .about-dev__head h2,
+  .about-design__head h2,
+  .guide-system__head h2 {
+    white-space: normal;
+  }
+
+  .name-card {
+    width: 100%;
+    padding: 16px 0;
+  }
+
+  .name-card__word {
+    height: auto;
+    font-size: 52px;
+    letter-spacing: 1px;
+  }
+
+  .about-dev {
+    gap: 24px;
+    align-items: stretch;
+  }
+
+  .about-dev__head {
+    height: auto;
+    padding: 0;
+  }
+
+  .about-dev__body {
+    gap: 20px;
+    padding: 0;
+  }
+
+  .about-dev__photo {
+    height: 210px;
+  }
+
+  .about-design {
+    gap: 28px;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+  }
+
+  .about-design__head {
+    height: auto;
+    padding: 0 20px;
+  }
+
+  .design-cards {
+    width: 100%;
+    scroll-snap-type: x mandatory;
+  }
+
+  .design-cards__track {
+    gap: 14px;
+    padding: 0 20px;
+  }
+
+  .design-card {
+    width: 290px;
+    height: auto;
+    min-height: 300px;
+    gap: 14px;
+    padding: 28px;
+    border-radius: 14px;
+    scroll-margin-left: 20px;
+  }
+
+  .design-card__badge {
+    height: 30px;
+    padding: 0 10px;
+    font-size: 17px;
+  }
+
+  .design-card__title {
+    font-size: 20px;
+    white-space: normal;
+  }
+
+  .design-card__text {
+    font-size: 16px;
+  }
+
+  .design-cards__nav {
+    width: 100%;
+    gap: 14px;
+    margin-top: 0;
+    padding: 0 20px;
+  }
+
+  /* ---- 플레이 가이드 ---- */
+  .guide,
+  .guide > section {
+    width: 100%;
+  }
+
+  .guide > section {
+    min-height: 0;
+    height: auto;
+    padding: 104px 20px 64px;
+  }
+
+  .guide-device__head {
+    margin-bottom: 0;
+  }
+
+  .guide-device__stage {
+    height: auto;
+    padding: 28px 0 0;
+    gap: 64px;
+  }
+
+  .device {
+    --lens-size: 150px;
+    width: 300px;
+    height: 302.88px;
+  }
+
+  .part-label {
+    top: calc(100% + 10px);
+    font-size: 26px;
+  }
+
+  .guide-device__hint {
+    position: static;
+    font-size: 13px;
+  }
+
+  .guide-input {
+    gap: 24px;
+  }
+
+  .input-steps {
+    width: 300px;
+    height: auto;
+    gap: 16px;
+  }
+
+  .input-steps__screen {
+    width: 300px;
+  }
+
+  .input-steps__caption {
+    font-size: 14px;
+  }
+
+  .input-steps__pager {
+    transform: scale(1.3);
+  }
+
+  .guide-system {
+    gap: 24px;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+  }
+
+  .guide-system__head {
+    width: 100%;
+    gap: 12px;
+    padding: 0 20px;
+  }
+
+  .system-nav__btn {
+    width: 40px;
+    height: 40px;
+  }
+
+  /* the 2771px card flow is shown at 60% */
+  .system-marquee {
+    zoom: 0.6;
+    width: calc(100% / 0.6);
+  }
+
+  /* ---- 나와 맞는 다마고치 ---- */
+  .quiz {
+    width: 100%;
+    height: 100svh;
+    min-height: 680px;
+  }
+
+  .screen {
+    gap: 26px;
+    padding: 92px 20px 40px;
+  }
+
+  .screen__head {
+    gap: 12px;
+  }
+
+  .quiz-progress {
+    width: 100%;
+    max-width: 350px;
+    margin-bottom: 0;
+  }
+
+  .choices {
+    gap: 14px;
+    width: 100%;
+    max-width: 350px;
+  }
+
+  .choice {
+    width: 100%;
+    padding: 14px 16px;
+    font-size: 16px;
+    white-space: normal;
+    word-break: keep-all;
+  }
+
+  .screen--loading {
+    gap: 40px;
+  }
+
+  .loading-title {
+    width: auto;
+    font-size: 20px;
+    white-space: normal;
+  }
+
+  .crack-egg {
+    zoom: 0.7;
+  }
+
+  .crack-dots {
+    margin-top: -20px;
+  }
+
+  .screen--result {
+    gap: 24px;
+  }
+
+  .result-title {
+    font-size: 24px;
+  }
+
+  .result-body {
+    flex-direction: column;
+    gap: 24px;
+    width: 100%;
+  }
+
+  .result-char {
+    zoom: 0.55;
+  }
+
+  .scale {
+    zoom: 0.55;
+  }
+
+  .btn-retry {
+    position: static;
+    translate: none;
+  }
+
+  /* ---- 다마고치의 진화 ---- */
+  .evo,
+  .evo-stage {
+    width: 100%;
+  }
+
+  .evo-detail {
+    padding: 72px 20px 76px;
+  }
+
+  .evo-detail__inner {
+    flex-direction: column;
+    gap: 18px !important;
+    width: 100%;
+    padding: 0;
+  }
+
+  .evo-detail__left {
+    flex-direction: column;
+    gap: 4px !important;
+  }
+
+  .evo-year {
+    height: 96px;
+    font-size: 64px;
+  }
+
+  .evo-year__roll,
+  .evo-year__strip span {
+    height: 96px;
+  }
+
+  .evo-detail__imgslot {
+    width: 176px !important;
+    height: 200px !important;
+  }
+
+  .evo-detail__text {
+    width: 100%;
+    max-width: 340px;
+    gap: 10px;
+    text-align: center;
+  }
+
+  .evo-detail__name {
+    font-size: 24px;
+    white-space: normal;
+  }
+
+  .evo-detail__desc p {
+    font-size: 14px;
+  }
+
+  .evo-hint {
+    bottom: 84px;
+    font-size: 13px;
+  }
+
+  .evo-timeline {
+    width: 100%;
+    height: 62px;
+  }
+
+  .evo-timeline__track,
+  .evo-timeline__list {
+    left: 22px;
+    right: 22px;
+  }
+
+  .evo-timeline__track {
+    top: 25px;
+  }
+
+  .evo-timeline__item button {
+    gap: 8px;
+    padding-top: 21px;
+    font-size: 9px;
+  }
+
+  .evo-timeline__item button::before {
+    width: 10px;
+    height: 10px;
+  }
+
+  .evo-top {
+    bottom: 74px;
+  }
+}

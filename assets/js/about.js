@@ -2,17 +2,19 @@
 (function () {
   "use strict";
 
-  /* split たまご+っち into letters for the staggered entrance */
+  /* たまご+っち: front word → "+" → back word, one after another */
   document.querySelectorAll("[data-split]").forEach(function (el) {
     var text = el.textContent;
+    var plus = text.indexOf("+");
+    var parts = plus > 0 ? [text.slice(0, plus), "+", text.slice(plus + 1)] : [text];
     el.setAttribute("aria-label", text);
     el.textContent = "";
-    Array.from(text).forEach(function (ch, n) {
+    parts.forEach(function (part, n) {
       var s = document.createElement("span");
       s.className = "ch";
       s.style.setProperty("--n", n);
       s.setAttribute("aria-hidden", "true");
-      s.textContent = ch;
+      s.textContent = part;
       el.appendChild(s);
     });
   });

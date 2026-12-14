@@ -183,6 +183,10 @@ button {
   transform: translateY(-2px);
 }
 
+.site-menu-btn {
+  display: none;
+}
+
 .site-nav {
   display: flex;
   align-items: center;
@@ -222,6 +226,7 @@ button {
   display: block;
   width: 1512px;
   height: 54px;
+  margin-top: -1px;
 }
 
 /* ===== Scroll reveal ===== */
@@ -251,28 +256,11 @@ button {
   font-size: 19px;
   line-height: 1.5;
   white-space: nowrap;
-  transition: transform 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
 }
 
 .btn-mint img {
   width: 24px;
   height: 24px;
-  transition: transform 0.2s ease;
-}
-
-.btn-mint:hover {
-  background: #c4eded;
-  transform: translateY(-2px);
-  box-shadow: 0 6px 0 rgba(0, 0, 0, 0.18);
-}
-
-.btn-mint:hover img {
-  transform: translateX(4px);
-}
-
-.btn-mint:active {
-  transform: translateY(1px);
-  box-shadow: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

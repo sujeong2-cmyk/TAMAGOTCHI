@@ -43,6 +43,45 @@
 }
 
 /* ---- Questions ---- */
+.quiz-progress {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 420px;
+  margin-bottom: -10px;
+}
+
+.quiz-progress__steps {
+  display: flex;
+  flex: 1;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.quiz-progress__steps li {
+  flex: 1;
+  height: 8px;
+  background: rgba(171, 226, 226, 0.2);
+  transition: background-color 0.3s ease;
+}
+
+.quiz-progress__steps li.is-done {
+  background: rgba(171, 226, 226, 0.6);
+}
+
+.quiz-progress__steps li.is-current {
+  background: var(--mint);
+}
+
+.quiz-progress__label {
+  font-family: var(--ff-pixel);
+  font-size: 16px;
+  color: var(--mint);
+  white-space: nowrap;
+}
+
 .choices {
   display: flex;
   flex-direction: column;
@@ -92,7 +131,7 @@
 }
 
 .btn-next {
-  transition: opacity 0.3s ease, transform 0.35s cubic-bezier(0.3, 1.5, 0.5, 1), background-color 0.18s ease, box-shadow 0.18s ease;
+  transition: opacity 0.3s ease, transform 0.35s cubic-bezier(0.3, 1.5, 0.5, 1);
 }
 
 /* ---- Loading: crack the egg ---- */
@@ -320,7 +359,7 @@
   left: 50%;
   translate: -50% 0;
   opacity: 0;
-  transition: opacity 0.4s ease 2s, transform 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+  transition: opacity 0.4s ease 2s;
 }
 
 .screen--result.is-shown .btn-retry {
