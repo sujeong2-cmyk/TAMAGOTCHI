@@ -594,13 +594,17 @@
     align-items: center;
     justify-content: center;
     opacity: 0;
-    transition: opacity 0.15s ease-out;
+    transition: none;
   }
 
-  /* the old caption is gone before the new one appears, so they never overlap */
   .input-steps__cap.is-active {
     opacity: 1;
-    transition: opacity 0.25s ease-out 0.15s;
+  }
+
+  /* phones: steps switch instantly, no fade */
+  .input-steps__screen img,
+  .input-steps__caption {
+    transition: none !important;
   }
 
   .input-steps__pager {
