@@ -275,8 +275,10 @@
 
     marquee.addEventListener("pointerenter", function (e) { if (e.pointerType === "mouse") hovering = true; });
     marquee.addEventListener("pointerleave", function (e) { if (e.pointerType === "mouse") hovering = false; });
-    marquee.addEventListener("focusin", function () { hovering = true; });
-    marquee.addEventListener("focusout", function () { hovering = false; });
+    // keyboard focus pauses the flow; a tap's focus doesn't (phones pause only while a card is flipped)
+    var phone = window.matchMedia("(max-width: 767px), (max-width: 1024px) and (orientation: portrait)");
+    marquee.addEventListener("focusin", function () { if (!phone.matches) hovering = true; });
+    marquee.addEventListener("focusout", function () { if (!phone.matches) hovering = false; });
 
     marquee.addEventListener("pointerdown", function (e) {
       dragging = true; moved = false;

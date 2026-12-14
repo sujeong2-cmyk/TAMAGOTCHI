@@ -868,4 +868,24 @@
   .evo-top {
     bottom: 74px;
   }
+
+  /* 다마고치 시스템: no hover or focus reaction on phones — only a tap flips a card */
+  .tama-card:not(.is-flipped):hover .tama-card__inner,
+  .tama-card:not(.is-flipped):focus-visible .tama-card__inner {
+    transform: none;
+  }
+
+  .tama-card:not(.is-flipped):hover .tama-card__back,
+  .tama-card:not(.is-flipped):focus-visible .tama-card__back {
+    visibility: hidden;
+  }
+
+  .tama-card:not(.is-flipped):hover .tama-card__front,
+  .tama-card:not(.is-flipped):focus-visible .tama-card__front {
+    visibility: visible;
+  }
+
+  .tama-card:focus {
+    outline: none;
+  }
 }
