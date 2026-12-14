@@ -48,7 +48,7 @@
       if (e.pointerType === "touch") return;
       update(e.clientX, e.clientY);
     });
-    device.addEventListener("pointerleave", hide);
+    device.addEventListener("pointerleave", function (e) { if (e.pointerType !== "touch") hide(); });
 
     device.querySelectorAll(".device__hotspot").forEach(function (spot) {
       spot.addEventListener("pointerenter", function (e) {
@@ -61,6 +61,60 @@
       spot.addEventListener("blur", hide);
       spot.addEventListener("click", function () { showHotspot(spot); });
     });
+
+    /* phones (no cursor): scrolling through the section moves the lens part by part */
+    var section = document.querySelector("[data-device-section]");
+    var mq = window.matchMedia("(max-width: 767px)");
+    var spots = Array.prototype.slice.call(device.querySelectorAll(".device__hotspot"));
+    var steps = document.createElement("div");
+    steps.className = "part-steps";
+    steps.setAttribute("aria-hidden", "true");
+    spots.forEach(function () { steps.appendChild(document.createElement("i")); });
+    var hintEl = document.querySelector(".guide-device__hint");
+    var ss = function (t) { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t); };
+    var center = function (el) {
+      return { x: el.offsetLeft + el.offsetWidth / 2, y: el.offsetTop + el.offsetHeight / 2 };
+    };
+    var setLens = function (x, y) {
+      var w = device.offsetWidth, h = device.offsetHeight;
+      lens.style.setProperty("--lens-x", x + "px");
+      lens.style.setProperty("--lens-y", y + "px");
+      lens.style.setProperty("--zoomed-w", w * ZOOM + "px");
+      lens.style.setProperty("--zoomed-h", h * ZOOM + "px");
+      lens.style.setProperty("--zoomed-x", "calc(var(--lens-size) / 2 - " + x * ZOOM + "px)");
+      lens.style.setProperty("--zoomed-y", "calc(var(--lens-size) / 2 - " + y * ZOOM + "px)");
+    };
+    var lastPart = -2;
+    var onScroll = function () {
+      if (!mq.matches || !section) return;
+      if (!steps.parentNode && hintEl) hintEl.parentNode.insertBefore(steps, hintEl.nextSibling);
+      var r = section.getBoundingClientRect();
+      var span = section.offsetHeight - window.innerHeight;
+      var p = Math.min(1, Math.max(0, -r.top / Math.max(1, span)));
+      var START = 0.06, n = spots.length;
+      if (p < START) {
+        if (lastPart !== -1) { hide(); lastPart = -1; }
+      } else {
+        var seg = Math.min(n - 0.0001, (p - START) / (1 - START) * n);
+        var i = Math.floor(seg), t = seg - i;
+        var to = center(spots[i]);
+        var from = i > 0 ? center(spots[i - 1]) : to;
+        var k = ss(t / 0.4);                       // glide to the part, then stay on it
+        setLens(from.x + (to.x - from.x) * k, from.y + (to.y - from.y) * k);
+        lens.classList.add("is-visible");
+        device.classList.add("is-active");
+        var part = k > 0.5 ? i : Math.max(0, i - 1);
+        if (part !== lastPart) {
+          label.textContent = spots[part].getAttribute("data-label");
+          label.classList.add("is-visible");
+          lastPart = part;
+        }
+      }
+      Array.prototype.forEach.call(steps.children, function (d, j) { d.classList.toggle("is-on", j === lastPart); });
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    onScroll();
   }
 
   /* ---------- 2. 글자 입력 방법 (4단계) ---------- */

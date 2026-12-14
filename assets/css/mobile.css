@@ -386,6 +386,49 @@
     margin-bottom: 0;
   }
 
+  /* 디바이스: no cursor on phones → scrolling walks the magnifier over each part */
+  .guide > section.guide-device {
+    display: block;
+    height: 560svh;
+    padding: 0;
+  }
+
+  .guide-device__sticky {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    padding: calc(var(--m-head) + 30px) 20px 0;
+  }
+
+  .guide-device .device__hotspot {
+    pointer-events: none;
+  }
+
+  .guide-device .magnifier {
+    transition: opacity 0.3s ease, transform 0.3s ease;
+  }
+
+  .part-steps {
+    display: flex;
+    gap: 8px;
+    margin-top: 70px;
+  }
+
+  .part-steps i {
+    width: 8px;
+    height: 8px;
+    background: rgba(255, 255, 255, 0.25);
+    transition: background 0.3s ease;
+  }
+
+  .part-steps i.is-on {
+    background: #fff;
+  }
+
   .guide-device__stage {
     height: auto;
     padding: 28px 0 0;

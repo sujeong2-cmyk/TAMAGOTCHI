@@ -9,16 +9,17 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <link rel="icon" href="assets/img/favicon.png" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-  <link rel="stylesheet" href="assets/css/common.css?v=202612150207" />
-  <link rel="stylesheet" href="assets/css/guide.css?v=202612150207" />
-  <link rel="stylesheet" href="assets/css/mobile.css?v=202612150207" />
+  <link rel="stylesheet" href="assets/css/common.css?v=202612150209" />
+  <link rel="stylesheet" href="assets/css/guide.css?v=202612150209" />
+  <link rel="stylesheet" href="assets/css/mobile.css?v=202612150209" />
 </head>
 <body data-page="guide">
   <div data-site-header></div>
 
   <main class="guide">
     <!-- 다마고치 디바이스 (돋보기 인터랙션) -->
-    <section class="guide-device" aria-labelledby="device-title">
+    <section class="guide-device" aria-labelledby="device-title" data-device-section>
+      <div class="guide-device__sticky">
       <div class="guide-device__head">
         <p class="eyebrow reveal">How to play?</p>
         <h1 id="device-title" class="heading-xl reveal" style="--delay: .1s">다마고치 디바이스를 알아보자.</h1>
@@ -36,7 +37,8 @@
           </div>
           <span class="part-label" aria-live="polite"></span>
         </div>
-        <p class="guide-device__hint"><span class="hint-mouse">기기 위에 마우스를 올려 돋보기로 살펴보세요</span><span class="hint-touch">기기의 버튼과 다이얼을 눌러 확대해 보세요</span></p>
+        <p class="guide-device__hint"><span class="hint-mouse">기기 위에 마우스를 올려 돋보기로 살펴보세요</span><span class="hint-touch">스크롤을 내려 각 부분을 살펴보세요</span></p>
+      </div>
       </div>
     </section>
 
@@ -74,7 +76,7 @@
     </section>
   </main>
 
-  <script src="assets/js/common.js?v=202612150207"></script>
-  <script src="assets/js/guide.js?v=202612150207"></script>
+  <script src="assets/js/common.js?v=202612150209"></script>
+  <script src="assets/js/guide.js?v=202612150209"></script>
 </body>
 </html>

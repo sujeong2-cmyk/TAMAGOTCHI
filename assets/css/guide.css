@@ -422,6 +422,10 @@
   .hint-touch { display: inline; }
 }
 
+.guide-device__sticky {
+  display: contents;
+}
+
 /* tap to flip (phones have no hover) */
 .tama-card.is-flipped .tama-card__inner {
   transform: rotateY(180deg);
