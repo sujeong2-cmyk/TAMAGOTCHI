@@ -307,6 +307,10 @@
     font-size: 16px;
   }
 
+  .design-card__text br {
+    display: none;
+  }
+
   .design-cards__nav {
     width: 100%;
     gap: 14px;

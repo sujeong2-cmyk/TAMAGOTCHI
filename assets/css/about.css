@@ -30,6 +30,7 @@
 
 .about-intro__text {
   width: 744px;
+  font-size: 20px;
 }
 
 /* lines broken exactly as in the Figma text box */
@@ -139,6 +140,7 @@
 
 .about-dev__text {
   width: 100%;
+  font-size: 20px;
 }
 
 .about-dev__photo {
@@ -280,7 +282,7 @@
 .design-card__text {
   width: 100%;
   font-family: var(--ff-sans);
-  font-size: 25.544px;
+  font-size: 22px;
   line-height: 1.5;
   color: #464c53;
 }
