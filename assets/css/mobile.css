@@ -531,8 +531,18 @@
     white-space: normal;
   }
 
-  .evo-detail__desc p {
+  .evo-detail__desc ul {
+    display: inline-block;
+    text-align: left;
+  }
+
+  .evo-detail__desc li {
+    margin-left: 20px;
     font-size: 14px;
+  }
+
+  .evo-detail__desc br {
+    display: none;
   }
 
 
