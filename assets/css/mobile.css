@@ -845,13 +845,15 @@
     white-space: normal;
   }
 
+  /* centred text; the bullets sit at the start of each centred line */
   .evo-detail__desc ul {
-    display: inline-block;
-    text-align: left;
+    display: block;
+    text-align: center;
+    list-style-position: inside;
   }
 
   .evo-detail__desc li {
-    margin-left: 20px;
+    margin-left: 0;
     font-size: 14px;
   }
 
@@ -908,5 +910,11 @@
 
   .tama-card:focus {
     outline: none;
+  }
+
+  /* 다마고치란? and 개발자: centred text */
+  .about-intro__text,
+  .about-dev__text {
+    text-align: center;
   }
 }
